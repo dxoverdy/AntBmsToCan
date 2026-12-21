@@ -32,23 +32,32 @@ namespace
 		{ "canProfile", "Pylon profile",
 		  "ME3000 Pylon only. Which flavour of Pylontech messages to send. "
 		  "LEGACY: exactly what AntBmsToCan has always sent, quirks and all. Proven on a SOFAR ME3000SP. "
-		  "PYLON_SPEC: follows the Pylontech document to the letter. If you try it, watch the inverter; "
-		  "if it misbehaves, go back to LEGACY.",
+		  "PYLON_SPEC: follows the Pylontech document to the letter. Not tried on an inverter. Its "
+		  "\"PYLON\" name and \"PN\" bytes make the ME3000SP detect a different battery (code 1, not the 4 "
+		  "LEGACY gives), and it may then load that battery's defaults (53.2V charge). Don't use it on a "
+		  "live system until it has been bench tested; if you try it, watch the inverter and its battery "
+		  "settings, and go back to LEGACY if anything changes.",
 		  SettingType::choice, 0, 1, 1, DEFAULT_CAN_PROFILE, 0, "", PROFILES, SF_CONFIRM },
 		{ "flagsFromBms", "Flags from BMS",
 		  "Off: always tell the inverter charging and discharging are allowed. "
 		  "On: allow charging only while the BMS charge MOSFET is on, and discharging only while the "
 		  "discharge MOSFET is on. More protective, but only enable once you've seen your BMS's statuses. "
-		  "Used by PYLON_SPEC (0x35C) and the 29-bit modes (0x0CF100C0).",
+		  "Acts in the 29-bit modes (0x0CF100C0). In ME3000 Pylon it only changes 0x35C (PYLON_SPEC), "
+		  "which the ME3000SP ignores - there it has no effect on the inverter; the panel still shows it.",
 		  SettingType::onOff, 0, 1, 1, DEFAULT_ENABLE_FLAGS_FROM_BMS, 0, "", nullptr, SF_CONFIRM },
 		{ "typeCode", "Type code",
 		  "29-bit modes. The battery type code sent in 0x18F212F3 byte 7. "
 		  "24 = AlphaESS M4856-P (56Ah modules), which a SMILE5 remembers, and gives the inverter's "
-		  "57.6V charge limit. Codes 3 and 13 make the inverter use 54.0V instead.",
+		  "57.6V charge limit (SMILE5 stops discharging at 48.0V). Codes 3 and 13 make the inverter use "
+		  "54.0V instead (SMILE5 also 30, 33, 35, with a 45.0V floor). A SMILE5 only knows 2, 3, 13, 16, "
+		  "24, 27, 30, 33, 34, 35: any other code makes it allow no power at all. ME3000SP: codes other "
+		  "than 24 count each module as 112Ah.",
 		  SettingType::number, 0, 255, 1, DEFAULT_BATTERY_TYPE_CODE, 0, "", nullptr, SF_CONFIRM },
 		{ "modules", "Modules",
 		  "29-bit modes. How many 56Ah battery modules to tell the inverter there are (0x0CF100C0 "
-		  "byte 6). Auto works it out from the capacity the BMS reports, e.g. 120Ah -> 2.",
+		  "byte 6). Auto works it out from the capacity the BMS reports, e.g. 120Ah -> 2. "
+		  "SMILE5: at most 6 are sent (it has 6 module slots); with 1 module it caps the current (50A "
+		  "for type 24).",
 		  SettingType::number, 0, 16, 1, DEFAULT_MODULES, 0, "", nullptr, 0 },
 		{ "announce", "Announce",
 		  "SMILE5 only. Send the 0x0CF200A0 announce frame each cycle. The SMILE5 sends one back "
@@ -69,13 +78,17 @@ namespace
 		  "Charge Voltage Limit (CVL): the millivolts of one full cell. Multiplied by the cell count "
 		  "to give the maximum pack voltage, e.g. 22 x 2618 = 57.596V, sent as 57.5V (tenths, "
 		  "truncated); the inverter charges up to it and holds it, which is the taper as the pack fills. "
-		  "In the 29-bit modes the inverter uses its own fixed limit instead (57.6V, or 54.0V for type "
-		  "codes 3 and 13); AntBmsToCan only steps in, by refusing charge at this voltage, if this is lower.",
+		  "ME3000 Pylon: cells x this must be 30.0-62.0V or the inverter ignores the whole 0x351 and "
+		  "keeps its old limits (it also clamps it to 46.0-58.9V). "
+		  "In the 29-bit modes the inverter uses its own fixed limit instead (57.6V, or 54.0V for some type "
+		  "codes); AntBmsToCan only steps in, by refusing charge at this voltage, if this is lower.",
 		  SettingType::number, 1000, 4500, 1, DEFAULT_CVL_MILLIVOLTS, 0, "mV", nullptr, SF_CONFIRM },
 		{ "dvlMv", "Disch V/cell",
 		  "Discharge Voltage Limit (DVL): the millivolts of one empty cell. Multiplied by the cell "
-		  "count to give the minimum pack voltage, e.g. 22 x 1950 = 42.900V. In the 29-bit modes the "
-		  "inverter has its own floor (45.0V SMILE5, 44.5V SOFAR); AntBmsToCan only steps in if this is higher.",
+		  "count to give the minimum pack voltage, e.g. 22 x 1950 = 42.900V. ME3000 Pylon: cells x this "
+		  "must be 30.0-62.0V or the inverter ignores the whole 0x351; it clamps it to 45.0-52.0V, so "
+		  "42.9V acts as 45.0V. In the 29-bit modes the inverter has its own floor (SMILE5 48.0V for type "
+		  "24, 45.0V for the 54V types; SOFAR 44.5V); AntBmsToCan only steps in if this is higher.",
 		  SettingType::number, 1000, 4500, 1, DEFAULT_DVL_MILLIVOLTS, 0, "mV", nullptr, SF_CONFIRM },
 		{ "cclDa", "Charge A",
 		  "Charge Current Limit (CCL): the most current the inverter may charge at. "
@@ -122,8 +135,8 @@ namespace
 		// ---- CAN -----------------------------------------------------------------------------
 		{ "canSendMs", "Send every",
 		  "How often to send the full set of CAN messages to the inverter. The Pylontech protocol "
-		  "specifies 1 second.",
-		  SettingType::number, 200, 5000, 100, DEFAULT_CAN_SEND_MS, 0, "ms", nullptr, 0 },
+		  "specifies 1 second. At most 2 seconds: the ME3000SP restarts its CAN after 5 missed checks.",
+		  SettingType::number, 200, 2000, 100, DEFAULT_CAN_SEND_MS, 0, "ms", nullptr, 0 },
 		{ "canAttempts", "Attempts",
 		  "How many times to try each CAN frame before giving up on it for this cycle. A failed "
 		  "frame doesn't stop the others being sent.",
@@ -189,8 +202,10 @@ namespace
 		  "copes. Frames from the inverter are still received. Always off after a restart.",
 		  SettingType::onOff, 0, 1, 1, 0, 0, "", nullptr, SF_VOLATILE | SF_CONFIRM },
 		{ "s5Status", "S5 status frm",
-		  "SMILE5 experiment: also send 0x185717F3, whose byte 0 drives the SMILE5's handshake. "
-		  "The right values aren't known yet; watch CAN received for the SMILE5's 0x0CF200C0 replies.",
+		  "SMILE5 experiment, keep off: also send 0x185717F3. Byte 0 feeds the SMILE5's \"CloseMOS\" "
+		  "recovery - its 0x0CF200C0 AA / 55 frames ask a sleeping AlphaESS battery to switch its "
+		  "MOSFETs on, which an ANT BMS can't do. It is not a start-up gate, and it can't fire anyway "
+		  "while the alarm frame 0x18F214F3 is all zero, as AntBmsToCan sends it.",
 		  SettingType::onOff, 0, 1, 1, 0, 0, "", nullptr, SF_VOLATILE },
 		{ "s5StatusValue", "S5 status val",
 		  "SMILE5 experiment: the value of byte 0 in 0x185717F3.",

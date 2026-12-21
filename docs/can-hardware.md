@@ -151,10 +151,11 @@ one with ESD protection, `Pics/61VDr9bVHWL._AC_SL1500_.jpg.avif`).  Wiring: [har
   need removing (desolder it, or cut one end).
 - The chip's Rs pin (8) chooses high-speed or slope-control mode.  These boards are sold and used at up to
   1 Mbit/s as they come, so 250 / 500 kbit/s needs nothing.
-- **A 10k pull-up from CAN TX to 3V3.**  The SN65HVD230 has no pull-up on its TX input, and the ESP32 pulls
-  GPIO4 low for a moment at every reset - a low TX holds the bus dominant (jammed).  The firmware drives
-  GPIO4 high first thing, so the resistor only covers that moment, but it's a penny.  (The TJA105x chips
-  have their own pull-up, and the MCP2515 module never had this problem.)
+- **A 10k pull-up from CAN TX to 3V3.**  The ESP32 pulls GPIO4 low (about 45k) at every reset and through
+  a USB upload, before any firmware runs; the SN65HVD230's own pull-up on its TX input is weak (about
+  30 uA, TI data sheet SLOS346) and only gets the pin to around 1 V against it - undefined, so the bus may
+  be held dominant (jammed).  The firmware drives GPIO4 high first thing; the 10k covers the time before
+  that.  It's a penny.  (The MCP2515 module never had this problem.)
 
 ### Your two boards
 

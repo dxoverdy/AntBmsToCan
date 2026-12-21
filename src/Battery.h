@@ -36,7 +36,8 @@ namespace battery
 		sending,
 		stale,			// BMS data too old: nothing sent, so the inverter fails safe
 		paused,			// Debugging -> Pause CAN
-		listening		// Debugging -> Listen only: receiving, sending nothing
+		listening,		// Debugging -> Listen only: receiving, sending nothing
+		windingDown		// BMS data too old, 29-bit modes: a few cycles saying nothing is allowed, then stale
 	};
 
 	struct Counters

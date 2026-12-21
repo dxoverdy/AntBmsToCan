@@ -113,7 +113,7 @@ ctx+0x3c = 0x50ab1
 0x61544: {ptr=0x6152c, count=2, rtr=0, delay=10}   type 0
          {ptr=0x614fc, count=2, rtr=0, delay=10}   type 1
          {ptr=0x614fc, count=2, rtr=0, delay=10}   type 2
-         {ptr=0x61520, count=1, rtr=1, delay=10}   type 3  (0x0CF200A0)
+         {ptr=0x61520, count=1, rtr=1, delay=10}   type 3  (0x0CF200A0)   <- "rtr" = extended-ID flag (TFI bit 31), not RTR
          {ptr=0x6152c, count=2, rtr=0, delay=10}   type 4
          {ptr=0x6152c, count=2, rtr=0, delay=10}   type 5
          {ptr=0x6152c, count=2, rtr=0, delay=10}   type 6

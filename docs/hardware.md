@@ -140,13 +140,23 @@ The two-pin header beside the screw terminal looks to carry the same CANH / CANL
 screw terminal) rather than being a jumper - check with the meter (pin to the terminal beside it: 0 ohm)
 before relying on it.  The bus, the plug's pin numbering and the meter checks: [can-bus.svg](can-bus.svg).
 
-**Why the 10k pull-up on CAN TX:** a low on CAN TX makes the transceiver drive the bus dominant (a solid "0"),
-which blocks every device on it.  The ESP32 holds GPIO4 *low* (an internal pull-down) for the first
-fraction of a second after every reset, before the firmware runs, and the SN65HVD230 has no pull-up of its
-own.  The firmware drives GPIO4 high as the very first thing it does (and keeps it there in safe mode and
-when the MCP2515 is in use), so the resistor only covers that first instant - cheap insurance, because the
-inverter sees a jammed bus each time the box restarts without it.  The ESP32's pull-down is about 45k, so
-10k wins comfortably (~2.7 V, a clean high).
+**Why the 10k pull-up on CAN TX:** a low on CAN TX tells the transceiver to drive the bus dominant (a
+solid "0"), which blocks every device on it, the inverter included.  The firmware drives GPIO4 firmly high
+as the very first thing it does, and keeps it there in safe mode and when the MCP2515 is in use.  But
+firmware can only act once it's running:
+
+- for the first fraction of a second after **every reset**, and for the **whole of a USB upload** (the
+  ESP32 sits in its ROM bootloader for tens of seconds), the chip's own hardware holds GPIO4's internal
+  **pull-down** on (about 45k);
+- the SN65HVD230 has a weak pull-up of its own on that input (about 30 uA), but against the pull-down it
+  settles somewhere around 1 V - neither a clean low (under 0.8 V) nor a clean high (over 2 V) - so the
+  bus may or may not be jammed;
+- the 10k outvotes the pull-down: about 2.7 V, a clean high, whatever the ESP32 is doing.
+
+It isn't a shortage of pins with pull-ups: every ESP32 pin has its own internal pull-up, but like the
+firmware, it can only be switched on once the firmware runs.  Only a resistor on the board is there from
+the first instant.  (The MCP2515 module never had this problem: its CAN controller sits between the ESP32
+and the transceiver and holds the bus free on its own.)
 
 **Checks before connecting to the inverter** (multimeter, board unpowered): CANH to CANL about 120 ohm
 (its resistor).  Powered and running, nothing on the bus: CANH and CANL each about 2.3 V to GND, and
@@ -187,7 +197,30 @@ and RX (CTX / CRX on a CJMCU-1051) go through the level shifter, because those b
 | TX (BMS sends) | **3.5k resistor in series**, then GPIO16 (RX2) |
 | RX (BMS listens) | **3.5k resistor in series**, then GPIO17 (TX2) - **only without the ANT display**; with the display, leave it off and set *BMS link -> Ask the BMS* off (or leave it: with nothing wired, asking does nothing) |
 
-The 3.5k resistors are the original build's, proven since 2023: keep them.  With the ANT display fitted, tap its cable's GND and TX
+**Why the 3.5k resistors?**  Listening to a serial line should, in principle, be invisible: one more
+input hanging on the wire.  In 2023 it only worked reliably with a resistor in series, and these are the
+usual reasons a bare tap fails and a series resistor fixes it (which one applied here wasn't recorded):
+
+1. **The ESP32 unpowered, or powering up, while wired to the BMS.**  Every ESP32 pin has a tiny protection
+   diode up to its 3.3 V supply.  With the ESP32 off, the BMS's TX line tries to power the whole ESP32
+   through that diode and is dragged down so far that the display stops understanding it too.  The 3.5k
+   limits that to a trickle, so the line stays healthy whatever state the ESP32 is in.
+2. **A 5 V serial line.**  The ESP32's pins are 3.3 V; a 5 V signal pushes current through the same diode,
+   loading the line and stressing the pin.  Through 3.5k it's under half a milliamp - harmless - and the
+   pin still reads a clean "1".
+3. **Noise on the cable.**  A metre of unscreened wire past an inverter picks up switching spikes.  The
+   resistor and the pin's own tiny capacitance make a gentle filter that takes the edge off them; at
+   19200 baud each bit lasts 52 us, so it costs nothing in signal.
+4. **Two grounds** (BMS negative and the ESP32's supply).  If they sit at slightly different voltages,
+   current tries to flow through the signal pins; the resistor caps it.
+
+On GPIO17 (our transmit line, only without the display) it also limits the current if both ends ever
+drive the wire against each other - e.g. a display plugged back in while AntBmsToCan is still wired as
+the display.
+
+To see which it was: with nothing connected, measure the BMS's TX pin against its GND while it's sending.
+Close to 5 V points to reason 2; about 3.3 V to 1 or 3.  Either way keep them: they cost nothing, have
+worked since 2023, and protect both ends.  With the ANT display fitted, tap its cable's GND and TX
 cores (2-core cable); without it, AntBmsToCan stands in for the display (3-core cable, GND, TX, RX).
 
 ### OLED (I2C)

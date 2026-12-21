@@ -485,7 +485,7 @@ modbus:
         unique_id: antbmstocan_can_state
         slave: 1
         input_type: input
-        address: 103            # 0 starting 1 CAN fault 2 stopped 3 waiting 4 sending 5 stale 6 paused 7 listening
+        address: 103            # 0 starting 1 CAN fault 2 stopped 3 waiting 4 sending 5 stale 6 paused 7 listening 8 winding down
         scan_interval: 10
       - name: AntBmsToCan frames sent
         unique_id: antbmstocan_frames_sent_last
@@ -649,7 +649,7 @@ template:
         unique_id: antbmstocan_can_status
         state: >
           {{ ['Starting', 'CAN fault', 'Stopped (enable pin)', 'Waiting for BMS', 'Sending', 'BMS data stale',
-              'Paused', 'Listening only'][states('sensor.antbmstocan_sending_state') | int(0)] | default('Unknown') }}
+              'Paused', 'Listening only', 'BMS stale - nothing allowed'][states('sensor.antbmstocan_sending_state') | int(0)] | default('Unknown') }}
       - name: AntBmsToCan inverter
         unique_id: antbmstocan_inverter_text
         state: >

@@ -120,7 +120,7 @@ void test_pylon_spec()
 
 static LithiumCan::Settings lithiumSettings(LithiumCan::Variant variant)
 {
-	return { variant, 22, 2618, 1950, 400, 400, false, false, 24, 0, true, true, false, 0 };
+	return { variant, 22, 2618, 1950, 400, 400, false, false, 24, 0, true, true, false, 0, false };
 }
 
 void test_lithium_general_lithium_frames()
@@ -220,7 +220,7 @@ void test_lithium_no_backstop_when_limits_match_the_inverter()
 		TEST_ASSERT_TRUE(sum.chargeAllowed);
 		TEST_ASSERT_FALSE(sum.chargeBackstopActive);
 	}
-	// 22 x 1.950 V = 42.9 V is below the SMILE5's own 45.0 V floor: the inverter stops first
+	// 22 x 1.950 V = 42.9 V is below the SMILE5's own 48.0 V floor (type 24): the inverter stops first
 	st.totalVoltageDeciVolts = 429;
 	LithiumCan::buildFrames(st, s, guard, f, &sum);
 	TEST_ASSERT_TRUE(sum.dischargeAllowed);
@@ -300,6 +300,98 @@ void test_lithium_soc_and_modules()
 	TEST_ASSERT_EQUAL_UINT8(1, LithiumCan::moduleCount(st, s));
 	s.modules = 5;
 	TEST_ASSERT_EQUAL_UINT8(5, LithiumCan::moduleCount(st, s));
+
+	// SMILE5 has 6 module slots and reads one byte of 0x18F30001 per module: never more than 6
+	s.modules = 9;
+	TEST_ASSERT_EQUAL_UINT8(6, LithiumCan::moduleCount(st, s));
+	s.modules = 0;
+	st.totalCapacityMicroAmpHours = 1000000000UL;		// 1000 Ah
+	TEST_ASSERT_EQUAL_UINT8(6, LithiumCan::moduleCount(st, s));
+	CanFrame f[LithiumCan::MAX_FRAMES];
+	LithiumCan::Guard guard;
+	LithiumCan::buildFrames(st, s, guard, f);
+	TEST_ASSERT_EQUAL_UINT8(6, f[1].data[6]);
+	TEST_ASSERT_EQUAL_HEX8(0x00, f[5].data[6]);		// 0x18F30001: six modules, bytes 6-7 empty
+	// The ME3000SP keeps the wider range
+	LithiumCan::Settings g = lithiumSettings(LithiumCan::Variant::SofarGeneralLithium);
+	g.modules = 9;
+	TEST_ASSERT_EQUAL_UINT8(9, LithiumCan::moduleCount(st, g));
+}
+
+void test_lithium_inverter_limits_follow_type_code()
+{
+	// SMILE5 type 24: 57.6 V charge, 48.0 V discharge cut (flash 0x080097AA-0x08009818)
+	AntBms::Status st = captured();
+	LithiumCan::Settings s = lithiumSettings(LithiumCan::Variant::Smile5);
+	LithiumCan::Guard guard;
+	CanFrame f[LithiumCan::MAX_FRAMES];
+	LithiumCan::Summary sum;
+	s.dischargeVoltageLimitPerCellMillivolts = 2180;	// 47.96 V: below 48.0 V, the inverter's floor does it
+	LithiumCan::buildFrames(st, s, guard, f, &sum);
+	TEST_ASSERT_FALSE(sum.dischargeBackstopActive);
+	s.dischargeVoltageLimitPerCellMillivolts = 2200;	// 48.4 V: tighter, our backstop acts
+	LithiumCan::buildFrames(st, s, guard, f, &sum);
+	TEST_ASSERT_TRUE(sum.dischargeBackstopActive);
+	// Type 30 is in the SMILE5's 54.0 V / 45.0 V group, so 48.4 V is still tighter than 45.0 V,
+	// and a 55.0 V CVL is above 54.0 V: no charge backstop
+	s.batteryTypeCode = 30;
+	s.chargeVoltageLimitPerCellMillivolts = 2500;
+	LithiumCan::buildFrames(st, s, guard, f, &sum);
+	TEST_ASSERT_TRUE(sum.dischargeBackstopActive);
+	TEST_ASSERT_FALSE(sum.chargeBackstopActive);
+	s.dischargeVoltageLimitPerCellMillivolts = 2050;	// 45.1 V: within the 100 mV margin of 45.0 V
+	LithiumCan::buildFrames(st, s, guard, f, &sum);
+	TEST_ASSERT_FALSE(sum.dischargeBackstopActive);
+	// The ME3000SP only knows 3 and 13 as 54.0 V: type 30 is 57.6 V there, so 55.0 V is tighter
+	LithiumCan::Settings g = lithiumSettings(LithiumCan::Variant::SofarGeneralLithium);
+	g.batteryTypeCode = 30;
+	g.chargeVoltageLimitPerCellMillivolts = 2500;
+	LithiumCan::buildFrames(st, g, guard, f, &sum);
+	TEST_ASSERT_TRUE(sum.chargeBackstopActive);
+}
+
+void test_lithium_current_clamped_for_16_bit_inverter()
+{
+	// The ME3000SP keeps (d3..4 - 32000) * 10 in 16 bits: past +/-327.6 A it would wrap
+	AntBms::Status st = captured();
+	LithiumCan::Settings s = lithiumSettings(LithiumCan::Variant::SofarGeneralLithium);
+	LithiumCan::Guard guard;
+	CanFrame f[LithiumCan::MAX_FRAMES];
+	st.currentDeciAmps = -5000;			// ANT -500 A -> +500 A charging as sent
+	LithiumCan::buildFrames(st, s, guard, f);
+	TEST_ASSERT_EQUAL_UINT16(32000 + 3276, (f[0].data[3] << 8) | f[0].data[4]);
+	st.currentDeciAmps = 5000;
+	LithiumCan::buildFrames(st, s, guard, f);
+	TEST_ASSERT_EQUAL_UINT16(32000 - 3276, (f[0].data[3] << 8) | f[0].data[4]);
+	st.currentDeciAmps = 43;			// Ordinary values untouched: -4.3 A
+	LithiumCan::buildFrames(st, s, guard, f);
+	TEST_ASSERT_EQUAL_UINT16(31957, (f[0].data[3] << 8) | f[0].data[4]);
+}
+
+void test_lithium_withdraw_when_stale()
+{
+	// BMS data stale: same frames, but nothing allowed and 0 W, so the inverter ramps its limits to 0
+	for (LithiumCan::Variant v : { LithiumCan::Variant::SofarGeneralLithium, LithiumCan::Variant::Smile5 })
+	{
+		LithiumCan::Settings s = lithiumSettings(v);
+		LithiumCan::Guard guard;
+		CanFrame normal[LithiumCan::MAX_FRAMES];
+		CanFrame f[LithiumCan::MAX_FRAMES];
+		LithiumCan::Summary sum;
+		const size_t n = LithiumCan::buildFrames(captured(), s, guard, normal);
+		s.withdraw = true;
+		TEST_ASSERT_EQUAL(n, LithiumCan::buildFrames(captured(), s, guard, f, &sum));
+		TEST_ASSERT_FALSE(sum.chargeAllowed);
+		TEST_ASSERT_FALSE(sum.dischargeAllowed);
+		const uint8_t limits[8] = { 0x00, 0, 0, 0, 0, 0, 0x02, 0 };
+		assertFrame(limits, f[1].data, 8);
+		assertFrame(normal[0].data, f[0].data, 8);		// Main frame (voltage first) as normal
+		for (size_t i = 2; i < n; i++)
+		{
+			TEST_ASSERT_EQUAL_HEX32(normal[i].id, f[i].id);
+			assertFrame(normal[i].data, f[i].data, 8);	// Alarms stay all zero, no handshake
+		}
+	}
 }
 
 // ---- TestBattery ---------------------------------------------------------------------------
@@ -361,6 +453,9 @@ int main(int, char**)
 	RUN_TEST(test_lithium_charge_backstop_with_hysteresis);
 	RUN_TEST(test_lithium_discharge_backstop_and_mosfet_flags);
 	RUN_TEST(test_lithium_soc_and_modules);
+	RUN_TEST(test_lithium_inverter_limits_follow_type_code);
+	RUN_TEST(test_lithium_current_clamped_for_16_bit_inverter);
+	RUN_TEST(test_lithium_withdraw_when_stale);
 	RUN_TEST(test_test_battery_frame_decodes);
 	RUN_TEST(test_test_battery_defaults_match_the_capture);
 	return UNITY_END();

@@ -54,7 +54,7 @@ Registers 4-61 are 0 until the first valid frame.
 | 100 | Inverter mode: 0 ME3000 Pylon, 1 ME3000 General Lithium, 2 SMILE5 | |
 | 101 | Bit rate | kbit/s |
 | 102 | Extended (29-bit) IDs | 0/1 |
-| 103 | Sending state: 0 starting, 1 CAN fault, 2 stopped (enable pin), 3 waiting for BMS, 4 sending, 5 BMS stale, 6 paused, 7 listening only | |
+| 103 | Sending state: 0 starting, 1 CAN fault, 2 stopped (enable pin), 3 waiting for BMS, 4 sending, 5 BMS stale, 6 paused, 7 listening only, 8 BMS stale - telling the inverter nothing is allowed (29-bit modes, 7 cycles) | |
 | 104 | Frames sent in the last cycle | |
 | 105 | Frames in the last cycle | |
 | 106 | Age of the last cycle | 0.1 s |

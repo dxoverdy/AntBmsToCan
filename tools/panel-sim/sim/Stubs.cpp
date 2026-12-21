@@ -138,7 +138,7 @@ namespace
 										  settings::value(S_FLAGS_FROM_BMS) != 0, static_cast<uint8_t>(settings::value(S_TYPE_CODE)),
 										  static_cast<uint8_t>(settings::value(S_MODULES)), settings::value(S_ANNOUNCE) != 0,
 										  settings::value(S_EXTRA_FRAMES) != 0, settings::value(S_S5_STATUS_FRAME) != 0,
-										  static_cast<uint8_t>(settings::value(S_S5_STATUS_VALUE)) };
+										  static_cast<uint8_t>(settings::value(S_S5_STATUS_VALUE)), false };
 		LithiumCan::Guard guard;
 		CanFrame f[LithiumCan::MAX_FRAMES];
 		const size_t n = LithiumCan::buildFrames(st, ls, guard, f, &sum);
@@ -247,6 +247,7 @@ namespace battery
 		case TxState::stale: return "BMS stale";
 		case TxState::paused: return "paused";
 		case TxState::listening: return "listening only";
+		case TxState::windingDown: return "stale: 0 allowed";
 		}
 		return "?";
 	}

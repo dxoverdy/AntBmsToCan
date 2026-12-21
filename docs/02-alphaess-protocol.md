@@ -7,6 +7,15 @@ function **`0x5118C`**, CAN bus parameters: **500 kbit/s**, standard 11-bit IDs
 This handler accepts the Pylontech BMS CAN message set plus four Sofar-specific
 IDs. The bits that differ from vanilla Pylontech are marked **[Sofar]**.
 
+> **Note (AntBmsToCan, Dec 2026 cross-check):** this file describes the type-4 (Alpha.ESS) handler
+> `0x5118C`.  The type-0 **"1. PYLON"** handler `0x50340`, which AntBmsToCan's ME3000 Pylon mode talks to,
+> was disassembled separately and differs: the `0x356` temperature is **signed** (sign-extended at
+> 0x505aa); `"PYLON"` in `0x35E` (0x507aa) or `'P' 'N'` in `0x359` (0x50946) set the detected battery
+> code to **1**, and anything else (LEGACY's `"PYLOYLON"`) to 4 (0x507ca); `0x35C` is not read at all;
+> `0x355` d6-7 is stored without a DLC check (0x50548), so keep it DLC 8; `0x351` is dropped whole if
+> CVL or DVL is outside 30.0-62.0 V, else CVL is clamped to 46.0-58.9 V and DVL to 45.0-52.0 V.  Details
+> in `inverter-modes.md`, *Cross-checked against both firmwares*.
+
 ## 2.1 Frames sent by the inverter (ME3000SP → battery)
 
 | ID | DLC | Payload | Meaning |

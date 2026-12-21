@@ -108,3 +108,24 @@ Pylontech-like battery: see doc 02 and 04.)
   scaling only; their high-level meaning is not labelled.
 * `0x0CF200C0` payloads (AA/55/C0) are the handshake; the exact trigger for
   the C0 variant is in another task (`0x08033E…`).
+
+## Note (AntBmsToCan, Dec 2026 cross-check)
+
+Re-disassembled since this was written (details in `inverter-modes.md`):
+
+* Cut voltages by type code (0x080097A2-0x08009818): 3, 13, 30, 33, 35 -> charge 54.00 V, discharge
+  45.00 V; 2, 16, 24, 27, 34 -> 57.60 V / **48.00 V**; any other code sets no cut voltages and both power
+  limits are zeroed (0x0800AAE2).
+* `0x0CF100C0` d1-2 / d3-4 are watts: current (0.1 A) = W x 1000 / V (0.01 V) at 0x0800AA7A.  Flags:
+  bits 7-6 / 5-4 = 00 is "not allowed" (clears the charge request, 0x0800A9F2); 11 keeps the old state.
+* Module count: the BMS task keeps 6 module slots (0x0800AA18) and the `0x18F30001` loop reads one byte
+  per module with no bound (0x08009B6C), so never send more than 6.  1 module caps the limits (50 A for
+  16, 24, 33, 34 at 0x0800AB4A; 90 A for 27, 30, 35; x 0.8 for 3, 13).
+* "Data valid" after 3 accepted frames; 10 s with no frame wipes all battery data (0x0800A92C ->
+  memset at 0x080098B0).
+* The `0x0CF200C0` AA / 55 / C0 frames are its "CloseMOS" / "ForcedWork" recovery commands (console
+  strings at 0x08033F7C-0x08033FA4), not a start-up handshake.  AA needs `0x185717F3` d0 = 02,
+  `0x18F214F3` d6 bits 4-3 = 01, and an internal reading (0x20003BA0+6 >= 4700 or +0x10 plus +0x12 >= 500).
+* The EMS never starts the `0x0CF200A0` exchange; it only answers one.
+* CAN_Init: Prescaler 6, SJW 1, BS1 7, BS2 4 (66.7 % sample point), ABOM on, automatic retransmit on.
+

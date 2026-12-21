@@ -11,7 +11,7 @@ background a developer (or AI assistant) needs that the README doesn't cover.
   battery.  MQTT removed (its reconnects could block).
 - Builds cleanly (`pio run -e esp32`, -Wall -Wextra, no warnings).  Home Assistant access (token in the Mac
   Keychain, SSH to the Pi) is the same as AlphaRTU2TCP's - see the assistant's private notes.  Unit tests pass (`pio test -e native`,
-  15 tests).  Panel screens rendered from the real Ui.cpp (`tools/panel-sim/build.sh`).
+  18 tests).  Panel screens rendered from the real Ui.cpp (`tools/panel-sim/build.sh`).
 - **Not yet run on hardware.**  Dan is building a new board: ESP32 + **SN65HVD230 3.3 V transceiver board on
   TWAI** (the ESD-protected one, `Pics/61VDr9bVHWL...avif`, 120 ohm `121` fitted; 10k pull-up CTX-3V3) +
   SH1106 + 7-key pad (Dan, 2026-12-21: build and document for that board; keep the MCP2515 code and docs
@@ -39,8 +39,8 @@ mis-charged.  So:
   Last resort: restarts if the main loop hasn't run for 5 minutes.
 - **CAN controller** (`src/CanBus.cpp`): MCP2515, ESP32 TWAI or Auto (default), setting `canController`
   (restart to apply, so both are never on the bus).  `holdTwaiTxRecessive()` drives GPIO4 high first thing
-  in setup() and after twai_driver_uninstall: GPIO4 is pulled down at reset and the SN65HVD230 has no TX
-  pull-up, so otherwise the bus is held dominant (also in safe mode, where CAN never starts).  TWAI uses ESP-IDF's legacy `driver/twai.h` (errata
+  in setup() and after twai_driver_uninstall: GPIO4 is pulled down at reset and the SN65HVD230's own
+  TX pull-up (~30 uA) only reaches ~1 V against it, so otherwise the bus can be held dominant (also in safe mode, where CAN never starts).  TWAI uses ESP-IDF's legacy `driver/twai.h` (errata
   fixes on in the core's sdkconfig), always single-shot (`ss`), result from TX_SUCCESS / TX_FAILED alerts,
   20 ms wait then the queue is cleared; bus-off -> twai_initiate_recovery, STOPPED -> twai_start.  Pins
   GPIO4 TX / GPIO33 RX.  Listen-only (volatile setting) on both: MCP_LISTENONLY / TWAI_MODE_LISTEN_ONLY.
@@ -83,20 +83,30 @@ mis-charged.  So:
 ## Known limitations / ideas
 - The ANT frame parser doesn't backtrack inside a false header (noise ending `AA 55` costs that frame).
   Harmless on a real line (quiet between frames); a KMP-style fallback would fix it.  v2 code, left alone.
-- SMILE5 handshake (0x0CF200C0 AA/55 driven by our 0x185717F3 byte 0) values unknown - experiment from
-  the Debugging menu and record findings in docs/inverter-modes.md.
+- SMILE5 0x0CF200C0 AA/55 is its "CloseMOS" recovery for a sleeping AlphaESS battery, not a start-up
+  handshake; it can't fire while our 0x18F214F3 is all zero.  Keep the 0x185717F3 experiment off.
+  Open bench questions are listed in docs/inverter-modes.md (*Cross-checked against both firmwares*).
 - TWAI support is written but untested on hardware.  (Dan also has a CJMCU-1051 and a small NXP "A1056/8 /G"
   board, both 5 V, which failed with Sandeep Mistry's library in ~2024.)
 - Roles (Dan, 2026-12-21): the ANT BMS protects the cells, the inverter is the charger (it holds its
   voltage limit - that's the taper), AntBmsToCan only translates.  No charge algorithm of our own.  In
   29-bit modes the CVL/DVL backstop only acts when tighter than the inverter's fixed 57.6/54.0 V and
-  45.0/44.5 V floor (100 mV margin) - for the 22S LTO pack it never acts.
+  floor (SMILE5 48.0 V for type 24 / 45.0 V for the 54 V types; SOFAR GenLi 44.5 V; 100 mV margin) -
+  for the 22S LTO pack it never acts.
 - SMILE5 sockets (bench unit, left to right): DRED - METER - LAN - BMS - CAN/RS485 (Dan, checked
   2026-12-21).  BMS = battery CAN: pin 4 CAN1_H, 5 CAN1_L (blue pair), 2/7 RS485 (manual 6.6.3).
   CAN/RS485 = the manual's RS485 socket: 4 = B, 5 = A, which is AlphaRTU2TCP's wiring.  No ground pin.
   Meter check before connecting: ~120 ohm off, ~0 V on (RS485 shows a few volts).  The B3 has separate CAN
   and RS485 sockets; its CAN pins are unchecked.  The B3 sniff is a last resort only.
-- The ME3000SP clamps 0x351 DVL to 45.0-52.0 V (doc 02/04), so our 42.9 V acts as 45.0 V there.
+- The ME3000SP clamps 0x351 DVL to 45.0-52.0 V (PYLON handler 0x50340), so our 42.9 V acts as 45.0 V there.
+- Contract cross-check (2026-12-21): four agents (ME3000SP Pylon, ME3000SP GenLi, SMILE5, AntBmsToCan)
+  argued the code against the decompiled firmwares and all signed off; results in docs/inverter-modes.md.
+  Outcomes: 29-bit modes send 7 "nothing allowed / 0 W" cycles when the BMS goes stale, then go silent
+  (Pylon still goes silent at once); SMILE5 modules capped at 6 and its 54 V group is 3/13/30/33/35;
+  29-bit current clamped to +/-327.6 A; Send every max 2 s; TWAI bus-off recovery after an all-failed
+  cycle; MCP2515 rxBuf 16.  **PYLON_SPEC makes the ME3000SP detect battery code 1 (LEGACY gives 4) and
+  may load code 1's defaults (53.2 V) - not on the live box until bench tested.**  0x35C is ignored by
+  the ME3000SP, so Flags from BMS does nothing in Pylon mode.  Never add 0x30F.
   docs/battery-limits.md explains all the limits in plain English for Dan's dad (he builds batteries; he
   set AntBmsToCan's limits just inside his ANT BMS's own).
 - AlphaESS battery identity frames: type (0x18F212F3 d7) and module count (0x0CF100C0 d6) confirmed

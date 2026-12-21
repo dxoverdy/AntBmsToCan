@@ -58,6 +58,7 @@ namespace
 	uint32_t settingsVersion = UINT32_MAX;
 	bool testWasOn = false;
 	LithiumCan::Guard guard;
+	uint8_t windDownLeft = 0;		// 29-bit modes: withdrawal cycles still to send once the BMS data is stale
 
 	struct Lock
 	{
@@ -115,6 +116,7 @@ namespace
 		activeOneShot = oneShot;
 		activeListenOnly = listenOnly;
 		guard = LithiumCan::Guard();
+		windDownLeft = 0;			// A mode change while stale means silence straight away
 		{
 			Lock l;
 			shared.inverter = mode;
@@ -420,8 +422,11 @@ namespace
 
 	/*
 	Sends the full set of CAN frames from the latest BMS status, as long as that status is fresh.
+	In the 29-bit modes, once it goes stale, it first sends STALE_WIND_DOWN_CYCLES cycles saying nothing
+	is allowed (flags clear, 0 W), then goes silent.  ME3000 Pylon goes silent straight away, as always.
+	Returns true when frames were due and every one of them failed.
 	*/
-	void canSendCycle()
+	bool canSendCycle()
 	{
 		AntBms::Status st;
 		bool have;
@@ -437,28 +442,44 @@ namespace
 		{
 			setTx(battery::TxState::paused);
 			LOGI("CAN: paused from the Debugging menu, nothing sent");
-			return;
+			return false;
 		}
 		if (activeListenOnly)
 		{
 			setTx(battery::TxState::listening);
-			return;
+			return false;
 		}
 		if (!have)
 		{
+			windDownLeft = 0;
 			setTx(battery::TxState::waiting);
 			LOGI("CAN: waiting for the first valid BMS frame, nothing sent");
-			return;
+			return false;
 		}
+
+		const bool pylon = activeMode == InverterMode::me3000Pylon;
+		bool withdraw = false;
 		if (age > static_cast<uint32_t>(setting(S_BMS_STALE_MS)))
 		{
+			if (pylon || windDownLeft == 0)
 			{
-				Lock l;
-				shared.counters.canCyclesSkippedStale++;
-				shared.tx = battery::TxState::stale;
+				windDownLeft = 0;
+				{
+					Lock l;
+					shared.counters.canCyclesSkippedStale++;
+					shared.tx = battery::TxState::stale;
+				}
+				LOGE("CAN: BMS data is %" PRIu32 " ms old, nothing sent so the inverter fails safe", age);
+				return false;
 			}
-			LOGE("CAN: BMS data is %" PRIu32 " ms old, nothing sent so the inverter fails safe", age);
-			return;
+			windDownLeft--;
+			withdraw = true;
+			LOGE("CAN: BMS data is %" PRIu32 " ms old - telling the inverter nothing is allowed (%u more), then silence",
+				 age, windDownLeft);
+		}
+		else
+		{
+			windDownLeft = LithiumCan::STALE_WIND_DOWN_CYCLES;
 		}
 
 		CanFrame frames[LithiumCan::MAX_FRAMES > PylonCan::FRAME_COUNT ? LithiumCan::MAX_FRAMES : PylonCan::FRAME_COUNT];
@@ -466,7 +487,6 @@ namespace
 		int16_t currentDeciAmps = 0;
 		int16_t temperatureDeciC = 0;
 		LithiumCan::Summary summary = {};
-		const bool pylon = activeMode == InverterMode::me3000Pylon;
 
 		if (pylon)
 		{
@@ -514,6 +534,7 @@ namespace
 				setting(S_EXTRA_FRAMES) != 0,
 				setting(S_S5_STATUS_FRAME) != 0,
 				static_cast<uint8_t>(setting(S_S5_STATUS_VALUE)),
+				withdraw,
 			};
 			frameCount = LithiumCan::buildFrames(st, ls, guard, frames, &summary);
 			currentDeciAmps = LithiumCan::batteryCurrentDeciAmps(st, ls);
@@ -551,7 +572,7 @@ namespace
 			else shared.counters.canCyclesFailed++;
 			shared.counters.canFramesSent += sent;
 			shared.counters.canFramesFailed += frameCount - sent;
-			shared.tx = battery::TxState::sending;
+			shared.tx = withdraw ? battery::TxState::windingDown : battery::TxState::sending;
 			shared.lastSent = static_cast<uint8_t>(sent);
 			shared.lastTotal = static_cast<uint8_t>(frameCount);
 			shared.sentCurrentDeciAmps = currentDeciAmps;
@@ -567,6 +588,7 @@ namespace
 		}
 
 		logCycle(st, sent, frameCount, currentDeciAmps, age, pylon ? nullptr : &summary, temperatureDeciC);
+		return frameCount > 0 && sent == 0;
 	}
 
 	// =========================================================================================
@@ -666,6 +688,7 @@ namespace
 					Lock l;
 					shared.haveStatus = false;
 				}
+				windDownLeft = 0;
 				testWasOn = testOn;
 				LOGF("Test battery %s", testOn ? "ON - real BMS frames are ignored" : "off - waiting for the real BMS");
 			}
@@ -684,7 +707,12 @@ namespace
 
 				if (canReady && checkTimer(&lastCanSend, static_cast<uint32_t>(setting(S_CAN_SEND_MS))))
 				{
-					canSendCycle();
+					// Every frame failed: if TWAI has gone bus-off, start its recovery now rather than at
+					// the next health check (up to 5 s away).  Returns at once; logs only if it acts.
+					if (canSendCycle() && controller == canbus::Controller::twai)
+					{
+						canbus::recoverIfBusOff();
+					}
 				}
 			}
 			else if (canReady)
@@ -830,6 +858,7 @@ namespace battery
 		case TxState::stale: return "BMS stale";
 		case TxState::paused: return "paused";
 		case TxState::listening: return "listening only";
+		case TxState::windingDown: return "stale: 0 allowed";
 		}
 		return "?";
 	}

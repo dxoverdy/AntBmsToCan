@@ -111,7 +111,8 @@ The same context holds two transmit entry points:
 
 * `ctx+0x18` = `0x3CDC0` – **periodic query sender**. It looks up a small
   descriptor table (`0x61544`, 8-byte records: `{const frame_record* frames;
-  uint8_t count; uint8_t rtr; uint16_t delay_ms;}`, selected through the
+  uint8_t count; uint8_t rtr; uint16_t delay_ms;}` ("rtr" is really the extended-ID flag: the send
+  routine 0x1AEF4 sets TFI bit 31, extended ID, from it; RTR is a separate byte), selected through the
   16-bit table at `0x614EC`), then sends the frame records (each record is
   `{uint32_t id; uint8_t data[8];}`) with `delay_ms` between them (10 ms).
   What this sends **by battery type**:
@@ -141,10 +142,13 @@ six menu types (record `i` has its type code in the last field; record 6 has
 | 0 PYLON | 100 | 540 | 6500 | 560 | 450 | 6500 | 420 | 80 | 80 | 4670 | 5208 |
 | 1 | 100 | 532 | 6500 | 540 | 470 | 6500 | 460 | 80 | 80 | 4670 | 5208 |
 | 2 DEFAULT | 100 | 532 | 6500 | 560 | 470 | 6500 | 460 | 80 | 80 | 4670 | 5208 |
-| 3 General Lithium | 112 | 540 | 6500 | 560 | 445 | 6500 | 440 | 80 | 80 | 4670 | 5208 |
+| 3 General Lithium | 112 | 540 | 6500 | 570 | 445 | 6500 | 440 | 90 | 90 | 4670 | 5208 |
 | 4 Alpha.ESS | 100 | 540 | 6500 | 560 | 450 | 6500 | 420 | 80 | 80 | 4670 | 5208 |
 | 5 | 100 | 532 | 10000 | 540 | 470 | 10000 | 460 | 80 | 80 | 4670 | 5208 |
 | 6 | 500 | 535 | 4000 | 545 | 460 | 4000 | 440 | 50 | 50 | 4670 | 5208 |
+
+(Record 3 re-read from the binary in the Dec 2026 cross-check: `112,0,540,6500,570,445,6500,440,90,90,...`
+- f8 570 and f10/f12 90/90, corrected above.  The other rows weren't re-checked.)
 
 The scaling is the same as the battery-parameter screens in the manual, so in
 practical units: `f4` = max charge voltage 54.0 V / 53.2 V / 53.5 V,

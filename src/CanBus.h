@@ -29,9 +29,10 @@ namespace canbus
 	constexpr uint8_t CONTROLLER_AUTO = 2;		// The setting's third choice: detect() decides
 
 	/*
-	Drives the TWAI TX pin high (recessive).  The ESP32 pulls GPIO4 low at reset, and a transceiver like
-	the SN65HVD230 has no pull-up of its own, so until the TWAI driver takes the pin, a low there would
-	hold the whole bus dominant.  Called first thing in setup() (and when the driver lets go of the pin),
+	Drives the TWAI TX pin high (recessive).  The ESP32 pulls GPIO4 low at reset, and the SN65HVD230's
+	own pull-up is too weak to win (the pin ends up around 1 V, undefined), so until the TWAI driver takes
+	the pin it could hold the whole bus dominant.  (A 10k pull-up on the board covers the time before
+	setup() runs.)  Called first thing in setup() (and when the driver lets go of the pin),
 	so the bus is free while the ESP32 starts, in safe mode, and with the MCP2515 in use.  Harmless when
 	nothing is wired to GPIO4.
 	*/
@@ -63,6 +64,10 @@ namespace canbus
 	// Checks the controller is still set up and on the bus, putting it right if not (MCP2515 lost its
 	// settings, TWAI went bus-off).  Returns its error counters; 'state' is the MCP2515's error flag
 	// register (EFLG) or, for TWAI, 0 running / 1 stopped / 2 bus-off / 3 recovering.
+	// TWAI only (does nothing for the MCP2515, which recovers by itself): bus-off -> start recovery,
+	// stopped after recovery -> start.  Never waits.  Called after a cycle in which every frame failed.
+	void recoverIfBusOff();
+
 	Health check(uint8_t& txErrors, uint8_t& rxErrors, uint8_t& state);
 
 	const Config& config();

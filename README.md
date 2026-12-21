@@ -53,9 +53,9 @@ A frame that passes both checks becomes the "latest status".  It doesn't matter 
 ## Talking to the inverter
 Separately, once a second (the interval the Pylontech protocol specifies), the latest status is turned into a set of CAN messages for the chosen inverter and sent.
 
-- **If no valid frame has been received for 10 seconds** (*Stale after*), AntBmsToCan **stops sending**.  The inverter then falls back to its own "lost the BMS" handling rather than charging or discharging on stale numbers.
+- **If no valid frame has been received for 10 seconds** (*Stale after*), AntBmsToCan **stops sending**.  The inverter then falls back to its own "lost the BMS" handling rather than charging or discharging on stale numbers.  (In the two 29-bit modes it first sends 7 cycles saying "nothing allowed", 0 W, so those inverters ramp their limits to 0 rather than keeping the last ones; ME3000 Pylon goes silent straight away, as it always has.)
 - Each CAN message is checked after sending (did it actually get onto the bus and acknowledged?) and retried up to 3 times.  A failed message doesn't stop the others from being sent.
-- Every 5 seconds the MCP2515 is checked to make sure it is still configured correctly (e.g. after a power glitch) and is re-initialised if not.
+- Every 5 seconds the CAN controller is checked to make sure it is still configured correctly (e.g. after a power glitch) and is re-initialised if not.  With the ESP32's own TWAI controller, a cycle in which every message failed also starts bus-off recovery straight away.
 - A watchdog restarts the ESP32 if the battery side ever stalls for 8 seconds.
 
 Everything the inverter sends (a SOFAR's `0x305` once a second, for example) is received, counted and kept per ID, for the panel, the web and Modbus.
@@ -68,7 +68,7 @@ All messages are standard (11 bit) IDs at 500 kbps.  Multi-byte values are littl
 
 There are two profiles, chosen with the **Pylon profile** setting:
 - `LEGACY` (default): byte for byte what AntBmsToCan has sent since 2023, quirks and all.  Proven on a SOFAR ME3000SP.  A unit test (`pio test -e native`) checks the bytes below never change.
-- `PYLON_SPEC`: follows the Pylontech document.
+- `PYLON_SPEC`: follows the Pylontech document.  **Not tried on an inverter, and not harmless:** its `PYLON` name (0x35E) and `PN` (0x359) make the ME3000SP detect a different battery (code 1 rather than the 4 LEGACY gives), and it may then load that battery's defaults (53.2 V charge).  See docs/inverter-modes.md, *Cross-checked against both firmwares*.
 
 Example values are from a real 22S LTO frame: 56.0 V, 99% SOC, ANT current +4.3 A, both MOSFETs on.  The temperatures are MOSFET 20 °C and cell sensors 17/17/18/18 °C.
 
@@ -81,7 +81,7 @@ Example values are from a real 22S LTO frame: 56.0 V, 99% SOC, ANT current +4.3 
 | 0x35C | Bit 7 charge enable, bit 6 discharge enable | `00 00 00 00 00 00 00 00`<br>(read literally: both disabled, which the SOFAR ignores) | `C0 00` both enabled.  With **Flags from BMS**, each bit follows its BMS MOSFET |
 | 0x35E | Manufacturer name | `PYLOYLON` (a long standing quirk) | `PYLON   ` |
 
-If you try `PYLON_SPEC`, do it while you can watch the inverter.  If it misbehaves, go back to `LEGACY`.
+Don't try `PYLON_SPEC` on a live system until it has been bench tested.  If you do try it, watch the inverter and its battery settings, and go back to `LEGACY` if anything changes.  The ME3000SP doesn't read 0x35C at all, so **Flags from BMS** has no effect on it in this mode.
 
 ### Current sign
 The inverter expects positive current to mean charging.  By default AntBmsToCan negates the ANT's current reading, as JuWorkshop's original did.  To check this is right for your BMS, look at **ANT current** on the BMS page **while the battery is charging**.  If it is positive, change *Battery -> Current sign* to `ANT as is`.

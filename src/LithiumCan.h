@@ -52,10 +52,27 @@ constexpr uint16_t CUTOFF_HYSTERESIS_DECIVOLTS = 3;
 
 // The inverters' own fixed limits, from their decompiled firmware (docs/03, docs/08), in mV.
 // They charge to this voltage and hold it (the taper), and stop discharging at the floor.
-constexpr uint32_t INVERTER_CHARGE_MV_TYPE_3_13 = 54000;      // Battery type codes 3 and 13
+// Which battery type codes get the 54.0 V group differs: ME3000SP 3 and 13 (its handler checks only
+// those); SMILE5 3, 13, 30, 33 and 35 (flash 0x080097A2-0x08009818).
+constexpr uint32_t INVERTER_CHARGE_MV_54V_GROUP = 54000;
 constexpr uint32_t INVERTER_CHARGE_MV = 57600;                // Every other type code (24 = M4856-P)
-constexpr uint32_t SOFAR_DISCHARGE_FLOOR_MV = 44500;          // ME3000SP General Lithium default
-constexpr uint32_t SMILE5_DISCHARGE_FLOOR_MV = 45000;
+constexpr uint32_t SOFAR_DISCHARGE_FLOOR_MV = 44500;          // ME3000SP General Lithium default (record 3)
+constexpr uint32_t SMILE5_DISCHARGE_FLOOR_MV = 48000;         // SMILE5, 57.6 V group (type 24 etc.)
+constexpr uint32_t SMILE5_DISCHARGE_FLOOR_MV_54V_GROUP = 45000;
+
+// SMILE5: its BMS task keeps 6 module slots (flash 0x0800AA18) and reads one byte of 0x18F30001 per
+// module, so more than 6 would make it read past the frame.
+constexpr uint8_t SMILE5_MAX_MODULES = 6;
+
+// 0x18F212F3 current: the ME3000SP keeps (d3..4 - 32000) * 10 in 16 bits (0.01 A), so anything past
+// +/-327.6 A would wrap and flip sign.  Clamped to this (0.1 A) before encoding.
+constexpr int16_t MAX_ENCODED_CURRENT_DECIAMPS = 3276;
+
+// When the BMS data goes stale: cycles sent with both flags clear and 0 W before going silent.
+// The ME3000SP ramps a limit to 0 by 10 A per 0x0CF100C0 frame once its flag is clear (0x500B8 /
+// 0x500F2 + 0x33E38), and its limit can be up to 65 A: 7 frames.  The SMILE5 clears its charge
+// request at once and wipes everything 10 s after the last frame.  (ME3000 Pylon just goes silent.)
+constexpr uint8_t STALE_WIND_DOWN_CYCLES = 7;
 
 // A backstop only acts when our limit is tighter than the inverter's own by more than this.
 // Otherwise the inverter's own limit already does the job and we stay out of its way.
@@ -88,6 +105,7 @@ struct Settings
     bool smile5ExtraFrames;                             // SMILE5: send 0x181E17F3 and 0x18F30001
     bool smile5StatusFrame;                             // SMILE5: send 0x185717F3 (Debugging menu)
     uint8_t smile5StatusValue;                          // ... with this in byte 0
+    bool withdraw;                                      // BMS data stale: nothing allowed, 0 W (wind-down)
 };
 
 
@@ -129,7 +147,7 @@ int16_t batteryCurrentDeciAmps(const AntBms::Status& status, const Settings& set
 // SOC as sent: 0.4 % per count, 0..250
 uint8_t socCounts(uint8_t socPercent);
 
-// Modules as sent (settings.modules, or worked out from the BMS capacity, at least 1)
+// Modules as sent (settings.modules, or worked out from the BMS capacity, at least 1; SMILE5 at most 6)
 uint8_t moduleCount(const AntBms::Status& status, const Settings& settings);
 
 const char* variantName(Variant variant);

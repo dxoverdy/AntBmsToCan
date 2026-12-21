@@ -114,14 +114,23 @@ uint8_t socCounts(uint8_t socPercent)
 
 uint8_t moduleCount(const AntBms::Status& status, const Settings& settings)
 {
+    const uint8_t most = settings.variant == Variant::Smile5 ? SMILE5_MAX_MODULES : 16;
     if (settings.modules > 0)
     {
-        return settings.modules;
+        return settings.modules > most ? most : settings.modules;
     }
     // Capacity setting from the BMS (0.000001 Ah), rounded to whole 56 Ah modules
     const uint32_t ampHours = status.totalCapacityMicroAmpHours / 1000000UL;
     const uint32_t modules = (ampHours + MODULE_AMP_HOURS / 2) / MODULE_AMP_HOURS;
-    return modules < 1 ? 1 : (modules > 16 ? 16 : (uint8_t)modules);
+    return modules < 1 ? 1 : (modules > most ? most : (uint8_t)modules);
+}
+
+
+// The inverter's own charge voltage is 54.0 V for these type codes (57.6 V for the rest)
+static bool in54VoltGroup(Variant variant, uint8_t typeCode)
+{
+    if (typeCode == 3 || typeCode == 13) return true;
+    return variant == Variant::Smile5 && (typeCode == 30 || typeCode == 33 || typeCode == 35);
 }
 
 
@@ -142,8 +151,10 @@ size_t buildFrames(const AntBms::Status& status, const Settings& settings, Guard
     // out of the way and lets the inverter finish its taper.
     const uint32_t cvlPackMv = (uint32_t)settings.chargeVoltageLimitPerCellMillivolts * settings.cellCount;
     const uint32_t dvlPackMv = (uint32_t)settings.dischargeVoltageLimitPerCellMillivolts * settings.cellCount;
-    const uint32_t inverterChargeMv = (settings.batteryTypeCode == 3 || settings.batteryTypeCode == 13) ? INVERTER_CHARGE_MV_TYPE_3_13 : INVERTER_CHARGE_MV;
-    const uint32_t inverterFloorMv = smile5 ? SMILE5_DISCHARGE_FLOOR_MV : SOFAR_DISCHARGE_FLOOR_MV;
+    const bool group54V = in54VoltGroup(settings.variant, settings.batteryTypeCode);
+    const uint32_t inverterChargeMv = group54V ? INVERTER_CHARGE_MV_54V_GROUP : INVERTER_CHARGE_MV;
+    const uint32_t inverterFloorMv = !smile5 ? SOFAR_DISCHARGE_FLOOR_MV
+                                   : (group54V ? SMILE5_DISCHARGE_FLOOR_MV_54V_GROUP : SMILE5_DISCHARGE_FLOOR_MV);
     const bool chargeBackstop = cvlPackMv + BACKSTOP_MARGIN_MV < inverterChargeMv;
     const bool dischargeBackstop = dvlPackMv > inverterFloorMv + BACKSTOP_MARGIN_MV;
     const uint32_t packMv = (uint32_t)packDeciVolts * 100;
@@ -162,6 +173,13 @@ size_t buildFrames(const AntBms::Status& status, const Settings& settings, Guard
         chargeAllowed = chargeAllowed && status.chargeMosfetStatus == AntBms::MOSFET_STATUS_ON;
         dischargeAllowed = dischargeAllowed && status.dischargeMosfetStatus == AntBms::MOSFET_STATUS_ON;
     }
+    if (settings.withdraw)
+    {
+        // The BMS data has gone stale: nothing is confirmed allowed any more.  Sent for a few cycles
+        // before going silent, so the inverter ramps both limits to 0 rather than keeping the last ones.
+        chargeAllowed = false;
+        dischargeAllowed = false;
+    }
     const uint16_t chargeWatts = chargeAllowed ? limitWatts(settings.chargeCurrentLimitDeciAmps, packDeciVolts) : 0;
     const uint16_t dischargeWatts = dischargeAllowed ? limitWatts(settings.dischargeCurrentLimitDeciAmps, packDeciVolts) : 0;
 
@@ -171,24 +189,33 @@ size_t buildFrames(const AntBms::Status& status, const Settings& settings, Guard
     // 1-2 Pack voltage, 0.02 V per count            SOFAR: CAPREF = d1..2 / 5 (0.1 V).  SMILE5: d1..2 << 1 (0.01 V)
     // 3-4 Current + 32000, 0.1 A, + = charging      Both: (d3..4 - 32000) * 10 -> 0.01 A
     // 5-6 Not known (decimal-packed by the SOFAR)   Sent as zero
-    // 7   Battery type code                         Both: 3 or 13 -> 54.0 V charge limit, else 57.6 V.
-    //                                               SOFAR: 0x18 (24, M4856-P) counts modules as 56 Ah.
+    //     (clamped to +/-327.6 A: the SOFAR keeps the 0.01 A value in 16 bits)
+    // 7   Battery type code                         54.0 V charge limit for 3, 13 (SMILE5 also 30, 33, 35),
+    //                                               else 57.6 V.  SMILE5 discharge cut 45.0 / 48.0 V to match.
+    //                                               SOFAR: 0x18 (24, M4856-P) counts modules as 56 Ah, other
+    //                                               codes 112 Ah.
     {
         CanFrame f = makeFrame(ID_MAIN);
         f.data[0] = socCounts(status.soc);
         putBe16(f.data, 1, clampU16((int32_t)packDeciVolts * 5));
-        putBe16(f.data, 3, clampU16((int32_t)batteryCurrentDeciAmps(status, settings) + 32000));
+        int32_t current = batteryCurrentDeciAmps(status, settings);
+        if (current > MAX_ENCODED_CURRENT_DECIAMPS) current = MAX_ENCODED_CURRENT_DECIAMPS;
+        if (current < -MAX_ENCODED_CURRENT_DECIAMPS) current = -MAX_ENCODED_CURRENT_DECIAMPS;
+        putBe16(f.data, 3, (uint16_t)(current + 32000));
         f.data[7] = settings.batteryTypeCode;
         out[n++] = f;
     }
 
     // 0x0CF100C0 - what the battery allows
     // 0   Flags: bits 7-6 = 01 charging allowed, bits 5-4 = 01 discharging allowed
-    //     SOFAR: without the flag, that direction's current limit is not set from this frame.
+    //     SOFAR: without the flag it takes 0 A for that direction (not the old limit), ramping to it
+    //     by 10 A per frame, and back up the same way (0x500B8 / 0x500F2, 0x33E38).
+    //     SMILE5: 00 in either pair is a defined "not allowed" state; 11 would keep the old state.
     // 1-2 Discharge power limit, W (inferred: SOFAR turns it into amps as d1..2 * 1000 / CAPREF)
     // 3-4 Charge power limit, W (likewise)
     // 5   Not known, zero
-    // 6   Modules (56 Ah each)                       SOFAR: capacity = d6 * 56 Ah for type code 24
+    // 6   Modules (56 Ah each)                       SOFAR: capacity = d6 * 56 Ah for type code 24.
+    //                                                SMILE5: at most 6; 1 module caps both limits (50 A for 24)
     // 7   Not known, zero
     {
         CanFrame f = makeFrame(ID_LIMITS);

@@ -70,7 +70,8 @@ settings problem.
 | **Charge limit sent to the inverter** (*Charge V/cell*) | 2.618 V | 57.596 V, sent as **57.5 V** (tenths, rounded down) | inverter | holds the voltage there: the taper |
 | SMILE5 / ME3000 "General Lithium" (fixed inside the inverter) | 2.618 V | 57.6 V | inverter | the same; these inverters use their own figure |
 | Nominal ("half full", the label voltage) | about 2.3-2.4 V | about 51-53 V | - | - |
-| **Inverter's discharge floor** (ME3000SP and SMILE5) | 2.045 V | **45.0 V** | inverter | stops discharging |
+| SMILE5's discharge floor (fixed inside it, for the M4856-P type it's told) | 2.182 V | **48.0 V** | inverter | stops discharging |
+| **ME3000SP's discharge floor** (today's set-up) | 2.045 V | **45.0 V** | inverter | stops discharging |
 | ME3000 "General Lithium" floor | 2.023 V | 44.5 V | inverter | stops discharging |
 | Discharge limit sent (*Disch V/cell*) | 1.950 V | 42.9 V | (see below) | - |
 | **BMS cell under-voltage cut-off** | ______ | - | ANT BMS | opens the discharge switch; the inverter loses the battery and faults |
@@ -79,13 +80,15 @@ settings problem.
 Three things the table shows:
 
 - **The inverter won't go below 45.0 V, whatever it's told.**  AntBmsToCan sends 42.9 V, but the
-  ME3000SP's firmware raises anything under 45.0 V to 45.0 V, and the SMILE5 uses 45.0 V of its own.  So
-  the inverter stops discharging at 2.045 V per cell, a little earlier than 1.950 V would.  That costs
-  the last few percent at the empty end, and gives a wider margin above the BMS's cut-off.
+  ME3000SP's firmware raises anything under 45.0 V to 45.0 V.  So it stops discharging at 2.045 V per
+  cell, a little earlier than 1.950 V would.  That costs the last few percent at the empty end, and
+  gives a wider margin above the BMS's cut-off.  A SMILE5 would stop higher still, at 48.0 V (2.182 V a
+  cell), because that's what it uses for the AlphaESS battery type it is told it has - it would leave
+  more of the bottom of this pack unused.
 - **In practice the inverter usually stops on charge level (SOC) first**, using its own "minimum SOC" or
   "depth of discharge" setting and the SOC AntBmsToCan passes on from the BMS.  The voltage floor is the
   fallback.
-- On the SMILE5 and "General Lithium", the inverter uses its own fixed 57.6 V / 45.0 V and has no way to
+- On the SMILE5 and "General Lithium", the inverter uses its own fixed 57.6 V and floor (48.0 V / 44.5 V) and has no way to
   be told otherwise.  AntBmsToCan's *Charge V/cell* and *Disch V/cell* only come into play there if
   they're **tighter** than the inverter's own.  Then AntBmsToCan refuses charge (or discharge) at that
   point as a backstop.  For this pack they never are, so it never does.
@@ -131,14 +134,15 @@ stopping at 2.618 V leaves a little capacity unused at the top, in exchange for 
 | The pack reaches the charge limit | Normal: the inverter holds the voltage and the current tapers off. |
 | The charge level reaches the inverter's minimum | Normal: the inverter stops discharging. |
 | One cell runs high (or low) | The BMS opens its switch.  The inverter sees charging (or discharging) stop and may raise a battery fault until the BMS releases.  Check the cell balance. |
-| The BMS stops talking (cable off, BMS off) | After 10 seconds (*Stale after*) AntBmsToCan stops sending, so the inverter sees "no battery messages" and stops using the battery, rather than acting on old numbers. |
+| The BMS stops talking (cable off, BMS off) | After 10 seconds (*Stale after*) AntBmsToCan stops sending, so the inverter sees "no battery messages" and stops using the battery, rather than acting on old numbers.  (On the SMILE5 and "General Lithium" it first spends 7 seconds telling the inverter "no charging, no discharging", because those inverters would otherwise carry on with the last limits for a while.) |
 | AntBmsToCan itself stops | The same: no messages, so the inverter stops using the battery.  AntBmsToCan restarts itself if its battery side hangs (watchdog, 8 s). |
 
 **Flags from BMS** (a setting, off by default): when on, the moment the BMS opens its charge (or
 discharge) switch, AntBmsToCan also tells the inverter "no charging" (or "no discharging"), so the
 inverter stops neatly instead of running into a dead battery.  It only works in the SMILE5 and General
-Lithium modes and the PYLON_SPEC profile, not the ME3000SP's LEGACY profile used today.  Worth turning on
-once you've watched what the BMS reports for a while.
+Lithium modes.  It does nothing on the ME3000SP as set up today (battery type PYLON): the message it
+changes is one that inverter doesn't read.  Worth turning on in those other modes once you've watched
+what the BMS reports for a while.
 
 ## Where to change things
 
@@ -148,7 +152,7 @@ Rules of thumb:
 
 - *Charge V/cell* a little **below** the BMS's cell over-voltage cut-off, with room for the cells being
   out of step.
-- *Disch V/cell* a little **above** the BMS's cell under-voltage cut-off.  The inverter won't use anything
+- *Disch V/cell* a little **above** the BMS's cell under-voltage cut-off.  The ME3000SP won't use anything
   below 45.0 V (2.045 V a cell) anyway.
 - *Charge A* and *Discharge A* comfortably **below** the BMS's over-current cut-offs.
 

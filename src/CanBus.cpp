@@ -236,7 +236,7 @@ namespace
 		INT32U rxId;
 		INT8U ext;
 		INT8U len;
-		INT8U rxBuf[8];
+		INT8U rxBuf[16];				// MCP_CAN copies DLC & 0x0F bytes (up to 15), not just 8
 		const uint8_t result = can0.readMsgBuf(&rxId, &ext, &len, rxBuf);
 		if (result != CAN_OK)
 		{
@@ -486,6 +486,29 @@ namespace canbus
 	{
 		txErrors = rxErrors = state = 0;
 		return current.controller == Controller::twai ? twaiCheck(txErrors, rxErrors, state) : mcpCheck(txErrors, rxErrors, state);
+	}
+
+	void recoverIfBusOff()
+	{
+		if (current.controller != Controller::twai || !twaiInstalled)
+		{
+			return;
+		}
+		twai_status_info_t s;
+		if (twai_get_status_info(&s) != ESP_OK)
+		{
+			return;
+		}
+		if (s.state == TWAI_STATE_BUS_OFF)
+		{
+			LOGE("TWAI: bus-off (TX errors %lu) - recovering", static_cast<unsigned long>(s.tx_error_counter));
+			twai_initiate_recovery();
+		}
+		else if (s.state == TWAI_STATE_STOPPED)
+		{
+			LOGF("TWAI: stopped (after recovery) - starting again");
+			twai_start();
+		}
 	}
 
 	const Config& config() { return current; }

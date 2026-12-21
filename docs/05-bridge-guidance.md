@@ -9,6 +9,9 @@ The Sofar side of that battery type is the Pylontech CAN message set at 500 kbit
 with 11-bit IDs (see `02-alphaess-protocol.md`). That is the **same message set
 `AntBmsToCan` already sends** to the Sofar when it is set to "1. PYLON":
 
+(The "1. PYLON" handler itself differs in details - signed `0x356` temperature, `"PYLON"` / `"PN"` giving
+detected code 1 - see the note at the top of `02-alphaess-protocol.md`.)
+
 | frame | what it must contain for the Sofar (Alpha.ESS handler) |
 |-------|---------------------------------------------------------|
 | `0x351` | data[0..1] CVL (0.1 V, 300…620, then clamped to 46.0…58.9 V), data[2..3] CCL (0.1 A), data[4..5] DCL (0.1 A), data[6..7] DVL (0.1 V, 300…620, clamped 45.0…52.0 V; if DLC ≤ 6 the firmware uses 45.0 V) |
