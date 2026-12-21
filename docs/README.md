@@ -1,6 +1,22 @@
-# SOFAR ME3000SP v3.40 – battery CAN protocol documentation
+# AntBmsToCan documentation
 
-## Files
+## Using and building AntBmsToCan (v3)
+
+| file | contents |
+|------|----------|
+| [battery-limits.md](battery-limits.md) | Who stops charging and discharging, and when: every limit on one ladder, in plain English. |
+| [hardware.md](hardware.md) | Parts and every connection of the v3 board (ESP32, SN65HVD230 or MCP2515, OLED, keypad, BMS). |
+| [can-hardware.md](can-hardware.md) | The MCP2515/TJA1050 design checked against the datasheets, and the better devices and libraries: the SN65HVD230 on the ESP32's own controller (the v3 build), TJA1051T/3, ACAN. |
+| [inverter-modes.md](inverter-modes.md) | The three inverter modes (ME3000 Pylon, ME3000 General Lithium, SMILE5): every frame byte by byte, what's proven and what's inferred, wiring to the SMILE5 (finding the CAN pair with a meter), and the SMILE5 bench test plan. |
+| [settings.md](settings.md) | Every setting, generated from the firmware's table. |
+| [modbus.md](modbus.md) | Modbus TCP register map (port 502). |
+| [panel/](panel/) | Screenshots of the front panel (from `tools/panel-sim`). |
+
+The protocol research below is what the inverter modes are built from.
+
+## SOFAR ME3000SP v3.40 and AlphaESS SMILE5 – battery CAN protocol documentation
+
+### Files
 
 | file | contents |
 |------|----------|

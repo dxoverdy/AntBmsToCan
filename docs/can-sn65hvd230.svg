@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 622" width="900" height="622" role="img" aria-label="SN65HVD230 CAN board wiring: ESP32 3V3, GND, GPIO4 to CAN TX with a 10k pull-up, GPIO33 to CAN RX; CANH and CANL to RJ45 pins 4 and 5 of the inverter's BMS socket" font-family="Helvetica, Arial, sans-serif">
+<rect width="900" height="622" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" fill="#111111" text-anchor="start" font-weight="700">CAN: SN65HVD230 transceiver board (3.3 V)</text>
+<text x="20" y="58" font-size="13" fill="#6b6b6b" text-anchor="start" font-weight="400">The v3 build's CAN connection.  Header and terminal named as printed on the board.</text>
+<circle cx="26" cy="83" r="6" fill="#0057d9"/>
+<text x="38" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">CAN</text>
+<circle cx="79.8" cy="83" r="6" fill="#e4002b"/>
+<text x="91.8" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">3.3V power</text>
+<circle cx="179.8" cy="83" r="6" fill="#111111"/>
+<text x="191.8" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">Ground</text>
+<rect x="30" y="130" width="170" height="250" rx="6" fill="#ffffff" stroke="#111" stroke-width="2"/>
+<text x="115.0" y="120" font-size="14" fill="#111111" text-anchor="middle" font-weight="700">ESP32</text>
+<text x="42" y="368" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="400">only the pins used here</text>
+<rect x="196" y="176" width="8" height="8" fill="#e4002b"/>
+<text x="190" y="184" font-size="12" fill="#111111" text-anchor="end" font-weight="700">3V3</text>
+<rect x="196" y="216" width="8" height="8" fill="#111111"/>
+<text x="190" y="224" font-size="12" fill="#111111" text-anchor="end" font-weight="700">GND</text>
+<rect x="196" y="256" width="8" height="8" fill="#0057d9"/>
+<text x="190" y="264" font-size="12" fill="#111111" text-anchor="end" font-weight="700">GPIO33</text>
+<rect x="196" y="326" width="8" height="8" fill="#0057d9"/>
+<text x="190" y="334" font-size="12" fill="#111111" text-anchor="end" font-weight="700">GPIO4</text>
+<text x="214" y="253" font-size="11" fill="#0057d9" text-anchor="start" font-weight="400">← ESP32 receives</text>
+<text x="214" y="323" font-size="11" fill="#0057d9" text-anchor="start" font-weight="400">ESP32 transmits →</text>
+<rect x="490" y="130" width="220" height="250" rx="6" fill="#ffffff" stroke="#0057d9" stroke-width="2"/>
+<path d="M200 180 L490 180" fill="none" stroke="#e4002b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200 220 L344 220 A6 6 0 0 1 356 220 L490 220" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200 260 L344 260 A6 6 0 0 1 356 260 L490 260" fill="none" stroke="#0057d9" stroke-width="3" stroke-linejoin="round"/>
+<path d="M200 330 L490 330" fill="none" stroke="#0057d9" stroke-width="3" stroke-linejoin="round"/>
+<path d="M350 180 L350 276" fill="none" stroke="#e4002b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M350 314 L350 330" fill="none" stroke="#0057d9" stroke-width="2" stroke-linejoin="round"/>
+<path d="M698 220 L620 220 L620 242" fill="none" stroke="#0057d9" stroke-width="2" stroke-linejoin="round"/>
+<path d="M620 278 L620 300 L698 300" fill="none" stroke="#0057d9" stroke-width="2" stroke-linejoin="round"/>
+<path d="M726 220 L770 220" fill="none" stroke="#0057d9" stroke-width="3" stroke-linejoin="round"/>
+<path d="M726 300 L770 300" fill="none" stroke="#0057d9" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="350" cy="180" r="5" fill="#e4002b"/>
+<circle cx="350" cy="330" r="5" fill="#0057d9"/>
+<rect x="342" y="276" width="16" height="38" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+<text x="364" y="300" font-size="13" fill="#111111" text-anchor="start" font-weight="700">10k</text>
+<text x="240" y="354" font-size="11" fill="#111" text-anchor="start" font-weight="400">10k pull-up, GPIO4 to 3V3: holds the bus</text>
+<text x="240" y="368" font-size="11" fill="#111" text-anchor="start" font-weight="400">free while the ESP32 starts (GPIO4 is</text>
+<text x="240" y="382" font-size="11" fill="#111" text-anchor="start" font-weight="400">pulled low at reset)</text>
+<text x="600.0" y="120" font-size="14" fill="#111111" text-anchor="middle" font-weight="700">SN65HVD230 CAN board</text>
+<text x="600.0" y="152" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="400">TI SN65HVD230, 3.3 V</text>
+<rect x="486" y="176" width="8" height="8" fill="#e4002b"/>
+<text x="500" y="184" font-size="12" fill="#111111" text-anchor="start" font-weight="700">3.3V</text>
+<rect x="486" y="216" width="8" height="8" fill="#111111"/>
+<text x="500" y="224" font-size="12" fill="#111111" text-anchor="start" font-weight="700">GND</text>
+<rect x="486" y="256" width="8" height="8" fill="#0057d9"/>
+<text x="500" y="264" font-size="12" fill="#111111" text-anchor="start" font-weight="700">CAN RX</text>
+<rect x="486" y="326" width="8" height="8" fill="#0057d9"/>
+<text x="500" y="334" font-size="12" fill="#111111" text-anchor="start" font-weight="700">CAN TX</text>
+<rect x="612" y="242" width="16" height="36" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+<text x="606" y="265.0" font-size="13" fill="#111111" text-anchor="end" font-weight="700">121</text>
+<text x="688" y="212" font-size="12" fill="#111111" text-anchor="end" font-weight="700">CANL</text>
+<text x="688" y="292" font-size="12" fill="#111111" text-anchor="end" font-weight="700">CANH</text>
+<rect x="698" y="198" width="28" height="124" rx="3" fill="#c9ccd1" stroke="#555" stroke-width="1.5"/>
+<circle cx="712" cy="220" r="8" fill="#ffffff" stroke="#555" stroke-width="1.5"/><path d="M707 215l10 10" stroke="#555" stroke-width="2"/>
+<circle cx="712" cy="300" r="8" fill="#ffffff" stroke="#555" stroke-width="1.5"/><path d="M707 295l10 10" stroke="#555" stroke-width="2"/>
+<text x="504" y="352" font-size="11" fill="#111" text-anchor="start" font-weight="400">120 Ω fitted (marked 121): keep it -</text>
+<text x="504" y="366" font-size="11" fill="#111" text-anchor="start" font-weight="400">AntBmsToCan is one end of the bus</text>
+<text x="828" y="182" font-size="13" fill="#0057d9" text-anchor="middle" font-weight="700">Network cable</text>
+<rect x="770" y="190" width="116" height="140" rx="6" fill="#ffffff" stroke="#0057d9" stroke-width="2"/>
+<rect x="766" y="216" width="8" height="8" fill="#0057d9"/>
+<text x="780" y="224" font-size="12" fill="#111111" text-anchor="start" font-weight="700">pin 5</text>
+<text x="820" y="224" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="400">white/blue</text>
+<rect x="766" y="296" width="8" height="8" fill="#0057d9"/>
+<text x="780" y="304" font-size="12" fill="#111111" text-anchor="start" font-weight="700">pin 4</text>
+<text x="820" y="304" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="400">blue</text>
+<text x="828" y="348" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="400">to the inverter's</text>
+<text x="828" y="362" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="400">BMS socket</text>
+<rect x="30" y="420" width="410" height="182" rx="8" fill="#f6f7f9" stroke="#d0d4da"/>
+<text x="44" y="444" font-size="14" fill="#111111" text-anchor="start" font-weight="700">At the inverter</text>
+<text x="44" y="466" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  AlphaESS SMILE5: the socket labelled BMS (not its CAN/RS485</text>
+<text x="44" y="482" font-size="12" fill="#333" text-anchor="start" font-weight="400">    socket). CANH = RJ45 pin 4 (blue), CANL = pin 5</text>
+<text x="44" y="498" font-size="12" fill="#333" text-anchor="start" font-weight="400">    (white/blue).</text>
+<text x="44" y="518" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  SOFAR ME3000SP: its CAN H / CAN L, per its manual.</text>
+<text x="44" y="538" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  The bus, the plug's pin numbers and a meter check:</text>
+<text x="44" y="554" font-size="12" fill="#333" text-anchor="start" font-weight="400">    can-bus.svg.</text>
+<rect x="460" y="420" width="410" height="182" rx="8" fill="#f6f7f9" stroke="#d0d4da"/>
+<text x="474" y="444" font-size="14" fill="#111111" text-anchor="start" font-weight="700">Notes</text>
+<text x="474" y="466" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  CAN TX means the ESP32 transmits on it; CAN RX, the ESP32</text>
+<text x="474" y="482" font-size="12" fill="#333" text-anchor="start" font-weight="400">    listens on it.</text>
+<text x="474" y="502" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  No 5 V and no level shifter: everything here is 3.3 V.</text>
+<text x="474" y="522" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  Powered off, CANH-CANL reads about 120 Ω (the board's</text>
+<text x="474" y="538" font-size="12" fill="#333" text-anchor="start" font-weight="400">    resistor); connected to the inverter, about 60 Ω.</text>
+<text x="474" y="558" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  Firmware: CAN → Controller: Auto (the default) finds it.</text>
+<text x="474" y="578" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  A dot joins wires; a hop crosses without joining.</text>
+</svg>

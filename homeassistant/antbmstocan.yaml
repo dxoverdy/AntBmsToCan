@@ -1,0 +1,717 @@
+# AntBmsToCan - the battery over Modbus TCP: readings and controls for Home Assistant.
+# Copy into your config's packages folder (homeassistant: packages: !include_dir_named packages),
+# change host to your AntBmsToCan's address, check the configuration, and restart.
+# Register map: docs/modbus.md.  Dashboard to go with it: homeassistant/antbms-dashboard.yaml.
+# Remove this file and restart Home Assistant to take it all away.
+#
+# Polling can't disturb the battery: answers come from memory, and the BMS/CAN task runs at a
+# higher priority than the Modbus server.  The BMS updates about once a second.
+# Controls need Device -> Modbus writes on (the default).  The ones that change what the inverter is
+# told are scripts, so the dashboard can ask "are you sure?" first.
+
+modbus:
+  - name: antbmstocan
+    type: tcp
+    host: AntBmsToCan.local       # or its IP address (better: reserve one on the router)
+    port: 502
+    timeout: 5
+    sensors:
+      # --- Battery (input registers 0-29) ------------------------------------------------------
+      - name: ANT battery SOC
+        unique_id: antbmstocan_soc
+        slave: 1
+        input_type: input
+        address: 7
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        scan_interval: 10
+      - name: ANT battery voltage
+        unique_id: antbmstocan_voltage
+        slave: 1
+        input_type: input
+        address: 4
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 10
+      - name: ANT battery current
+        unique_id: antbmstocan_current
+        slave: 1
+        input_type: input
+        address: 5            # + charging / - discharging
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "A"
+        device_class: current
+        state_class: measurement
+        scan_interval: 10
+      - name: ANT battery power
+        unique_id: antbmstocan_power
+        slave: 1
+        input_type: input
+        address: 6            # + charging / - discharging
+        data_type: int16
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        scan_interval: 10
+      - name: ANT battery capacity remaining
+        unique_id: antbmstocan_remaining
+        slave: 1
+        input_type: input
+        address: 8
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "Ah"
+        state_class: measurement
+        scan_interval: 60
+      - name: ANT battery capacity
+        unique_id: antbmstocan_capacity
+        slave: 1
+        input_type: input
+        address: 9
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "Ah"
+        state_class: measurement
+        scan_interval: 300
+      - name: ANT battery cycled
+        unique_id: antbmstocan_cycled
+        slave: 1
+        input_type: input
+        address: 10
+        data_type: uint32
+        unit_of_measurement: "Ah"
+        state_class: total_increasing
+        scan_interval: 300
+      - name: ANT battery highest cell
+        unique_id: antbmstocan_cell_high
+        slave: 1
+        input_type: input
+        address: 23
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 10
+      - name: ANT battery highest cell number
+        unique_id: antbmstocan_cell_high_number
+        slave: 1
+        input_type: input
+        address: 24
+        scan_interval: 10
+      - name: ANT battery lowest cell
+        unique_id: antbmstocan_cell_low
+        slave: 1
+        input_type: input
+        address: 25
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 10
+      - name: ANT battery lowest cell number
+        unique_id: antbmstocan_cell_low_number
+        slave: 1
+        input_type: input
+        address: 26
+        scan_interval: 10
+      - name: ANT battery cell difference
+        unique_id: antbmstocan_cell_diff
+        slave: 1
+        input_type: input
+        address: 27
+        unit_of_measurement: "mV"
+        state_class: measurement
+        scan_interval: 10
+      - name: ANT battery average cell
+        unique_id: antbmstocan_cell_average
+        slave: 1
+        input_type: input
+        address: 28
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 10
+      - name: ANT battery MOSFET temperature
+        unique_id: antbmstocan_temp_mosfet
+        slave: 1
+        input_type: input
+        address: 14
+        data_type: int16
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+      - name: ANT battery balancer temperature
+        unique_id: antbmstocan_temp_balancer
+        slave: 1
+        input_type: input
+        address: 15
+        data_type: int16
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+      - name: ANT battery sensor 1 temperature
+        unique_id: antbmstocan_temp_t1
+        slave: 1
+        input_type: input
+        address: 16
+        data_type: int16
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+      - name: ANT battery sensor 2 temperature
+        unique_id: antbmstocan_temp_t2
+        slave: 1
+        input_type: input
+        address: 17
+        data_type: int16
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+      - name: ANT battery sensor 3 temperature
+        unique_id: antbmstocan_temp_t3
+        slave: 1
+        input_type: input
+        address: 18
+        data_type: int16
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+      - name: ANT battery sensor 4 temperature
+        unique_id: antbmstocan_temp_t4
+        slave: 1
+        input_type: input
+        address: 19
+        data_type: int16
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 60
+      - name: ANT battery charge MOSFET
+        unique_id: antbmstocan_charge_mosfet
+        slave: 1
+        input_type: input
+        address: 20            # 1 = on; other codes: AntBmsToCan src/AntBms.cpp
+        scan_interval: 10
+      - name: ANT battery discharge MOSFET
+        unique_id: antbmstocan_discharge_mosfet
+        slave: 1
+        input_type: input
+        address: 21
+        scan_interval: 10
+      - name: ANT battery balancer
+        unique_id: antbmstocan_balancer
+        slave: 1
+        input_type: input
+        address: 22            # 0 off, 4 balancing
+        scan_interval: 10
+      - name: ANT battery data fresh
+        unique_id: antbmstocan_bms_fresh
+        slave: 1
+        input_type: input
+        address: 1            # 1 fresh, 0 no BMS data (CAN has stopped)
+        scan_interval: 10
+      - name: ANT battery test battery on
+        unique_id: antbmstocan_test_on
+        slave: 1
+        input_type: input
+        address: 3
+        scan_interval: 10
+      # Every cell (registers 30-61).  22 here for a 22S pack: add or remove to match yours.
+      - name: ANT battery cell 1
+        unique_id: antbmstocan_cell_1
+        slave: 1
+        input_type: input
+        address: 30
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 2
+        unique_id: antbmstocan_cell_2
+        slave: 1
+        input_type: input
+        address: 31
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 3
+        unique_id: antbmstocan_cell_3
+        slave: 1
+        input_type: input
+        address: 32
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 4
+        unique_id: antbmstocan_cell_4
+        slave: 1
+        input_type: input
+        address: 33
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 5
+        unique_id: antbmstocan_cell_5
+        slave: 1
+        input_type: input
+        address: 34
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 6
+        unique_id: antbmstocan_cell_6
+        slave: 1
+        input_type: input
+        address: 35
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 7
+        unique_id: antbmstocan_cell_7
+        slave: 1
+        input_type: input
+        address: 36
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 8
+        unique_id: antbmstocan_cell_8
+        slave: 1
+        input_type: input
+        address: 37
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 9
+        unique_id: antbmstocan_cell_9
+        slave: 1
+        input_type: input
+        address: 38
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 10
+        unique_id: antbmstocan_cell_10
+        slave: 1
+        input_type: input
+        address: 39
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 11
+        unique_id: antbmstocan_cell_11
+        slave: 1
+        input_type: input
+        address: 40
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 12
+        unique_id: antbmstocan_cell_12
+        slave: 1
+        input_type: input
+        address: 41
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 13
+        unique_id: antbmstocan_cell_13
+        slave: 1
+        input_type: input
+        address: 42
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 14
+        unique_id: antbmstocan_cell_14
+        slave: 1
+        input_type: input
+        address: 43
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 15
+        unique_id: antbmstocan_cell_15
+        slave: 1
+        input_type: input
+        address: 44
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 16
+        unique_id: antbmstocan_cell_16
+        slave: 1
+        input_type: input
+        address: 45
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 17
+        unique_id: antbmstocan_cell_17
+        slave: 1
+        input_type: input
+        address: 46
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 18
+        unique_id: antbmstocan_cell_18
+        slave: 1
+        input_type: input
+        address: 47
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 19
+        unique_id: antbmstocan_cell_19
+        slave: 1
+        input_type: input
+        address: 48
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 20
+        unique_id: antbmstocan_cell_20
+        slave: 1
+        input_type: input
+        address: 49
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 21
+        unique_id: antbmstocan_cell_21
+        slave: 1
+        input_type: input
+        address: 50
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      - name: ANT battery cell 22
+        unique_id: antbmstocan_cell_22
+        slave: 1
+        input_type: input
+        address: 51
+        scale: 0.001
+        precision: 3
+        unit_of_measurement: "V"
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 30
+      # --- CAN (input registers 100+) ----------------------------------------------------------
+      - name: AntBmsToCan inverter mode
+        unique_id: antbmstocan_inverter_mode
+        slave: 1
+        input_type: input
+        address: 100            # 0 ME3000 Pylon, 1 ME3000 General Lithium, 2 SMILE5
+        scan_interval: 60
+      - name: AntBmsToCan sending state
+        unique_id: antbmstocan_can_state
+        slave: 1
+        input_type: input
+        address: 103            # 0 starting 1 CAN fault 2 stopped 3 waiting 4 sending 5 stale 6 paused 7 listening
+        scan_interval: 10
+      - name: AntBmsToCan frames sent
+        unique_id: antbmstocan_frames_sent_last
+        slave: 1
+        input_type: input
+        address: 104
+        scan_interval: 10
+      - name: AntBmsToCan frames per cycle
+        unique_id: antbmstocan_frames_total_last
+        slave: 1
+        input_type: input
+        address: 105
+        scan_interval: 10
+      - name: AntBmsToCan inverter heard
+        unique_id: antbmstocan_inverter_age
+        slave: 1
+        input_type: input
+        address: 107
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "s"
+        state_class: measurement
+        scan_interval: 10
+      - name: AntBmsToCan charge allowed
+        unique_id: antbmstocan_charge_allowed
+        slave: 1
+        input_type: input
+        address: 110
+        scan_interval: 10
+      - name: AntBmsToCan discharge allowed
+        unique_id: antbmstocan_discharge_allowed
+        slave: 1
+        input_type: input
+        address: 111
+        scan_interval: 10
+      - name: AntBmsToCan CAN TX errors
+        unique_id: antbmstocan_can_tec
+        slave: 1
+        input_type: input
+        address: 115
+        state_class: measurement
+        scan_interval: 30
+      - name: AntBmsToCan CAN cycles ok
+        unique_id: antbmstocan_can_ok
+        slave: 1
+        input_type: input
+        address: 118
+        data_type: uint32
+        state_class: total_increasing
+        scan_interval: 60
+      - name: AntBmsToCan CAN cycles failed
+        unique_id: antbmstocan_can_failed
+        slave: 1
+        input_type: input
+        address: 120
+        data_type: uint32
+        state_class: total_increasing
+        scan_interval: 60
+      - name: AntBmsToCan BMS bad checksum
+        unique_id: antbmstocan_bms_bad_checksum
+        slave: 1
+        input_type: input
+        address: 134
+        data_type: uint32
+        state_class: total_increasing
+        scan_interval: 60
+      - name: AntBmsToCan BMS incomplete frames
+        unique_id: antbmstocan_bms_incomplete
+        slave: 1
+        input_type: input
+        address: 138
+        data_type: uint32
+        state_class: total_increasing
+        scan_interval: 60
+      - name: AntBmsToCan task max pass
+        unique_id: antbmstocan_task_max
+        slave: 1
+        input_type: input
+        address: 142
+        unit_of_measurement: "ms"
+        state_class: measurement
+        scan_interval: 60
+      - name: AntBmsToCan CAN paused
+        unique_id: antbmstocan_can_paused
+        slave: 1
+        input_type: input
+        address: 143
+        scan_interval: 10
+      - name: AntBmsToCan CAN controller
+        unique_id: antbmstocan_can_controller
+        slave: 1
+        input_type: input
+        address: 144            # in use: 0 MCP2515, 1 ESP32 TWAI
+        scan_interval: 300
+      - name: AntBmsToCan listening only
+        unique_id: antbmstocan_listen_only
+        slave: 1
+        input_type: input
+        address: 145
+        scan_interval: 10
+      - name: AntBmsToCan uptime
+        unique_id: antbmstocan_uptime
+        slave: 1
+        input_type: input
+        address: 200
+        data_type: uint32
+        unit_of_measurement: "s"
+        device_class: duration
+        scan_interval: 60
+      - name: AntBmsToCan starts
+        unique_id: antbmstocan_starts
+        slave: 1
+        input_type: input
+        address: 202
+        data_type: uint32
+        state_class: total_increasing
+        scan_interval: 300
+      # --- Settings (holding registers = AntBmsToCan docs/settings.md "Reg") ------------------
+      - name: AntBmsToCan cells setting
+        unique_id: antbmstocan_set_cells
+        slave: 1
+        address: 7
+        scan_interval: 300
+      - name: AntBmsToCan charge voltage per cell
+        unique_id: antbmstocan_set_cvl
+        slave: 1
+        address: 8
+        unit_of_measurement: "mV"
+        scan_interval: 300
+      - name: AntBmsToCan discharge voltage per cell
+        unique_id: antbmstocan_set_dvl
+        slave: 1
+        address: 9
+        unit_of_measurement: "mV"
+        scan_interval: 300
+      - name: AntBmsToCan charge current limit
+        unique_id: antbmstocan_set_ccl
+        slave: 1
+        address: 10
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "A"
+        scan_interval: 60
+      - name: AntBmsToCan discharge current limit
+        unique_id: antbmstocan_set_dcl
+        slave: 1
+        address: 11
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "A"
+        scan_interval: 60
+
+template:
+  - sensor:
+      - name: ANT battery state
+        unique_id: antbmstocan_battery_state
+        state: >
+          {% set a = states('sensor.ant_battery_current') | float(0) %}
+          {{ 'Charging' if a > 0.2 else 'Discharging' if a < -0.2 else 'Idle' }}
+      - name: AntBmsToCan CAN status
+        unique_id: antbmstocan_can_status
+        state: >
+          {{ ['Starting', 'CAN fault', 'Stopped (enable pin)', 'Waiting for BMS', 'Sending', 'BMS data stale',
+              'Paused', 'Listening only'][states('sensor.antbmstocan_sending_state') | int(0)] | default('Unknown') }}
+      - name: AntBmsToCan inverter
+        unique_id: antbmstocan_inverter_text
+        state: >
+          {{ ['ME3000SP Pylon (500k)', 'ME3000SP General Lithium (250k)', 'SMILE5 (500k)'][states('sensor.antbmstocan_inverter_mode') | int(0)] | default('Unknown') }}
+      - name: ANT battery MOSFETs
+        unique_id: antbmstocan_mosfets
+        state: >
+          {% set c = states('sensor.ant_battery_charge_mosfet') | int(-1) %}{% set d = states('sensor.ant_battery_discharge_mosfet') | int(-1) %}
+          {{ 'Both on' if c == 1 and d == 1 else 'Charge ' ~ ('on' if c == 1 else 'OFF (' ~ c ~ ')') ~ ', discharge ' ~ ('on' if d == 1 else 'OFF (' ~ d ~ ')') }}
+  - number:
+      - name: AntBmsToCan set charge current limit
+        unique_id: antbmstocan_set_ccl_number
+        state: "{{ states('sensor.antbmstocan_charge_current_limit') | float(0) }}"
+        min: 0
+        max: 100
+        step: 0.5
+        unit_of_measurement: A
+        set_value:
+          - action: modbus.write_register
+            data: { hub: antbmstocan, slave: 1, address: 10, value: "{{ (value * 10) | round(0) | int }}" }
+      - name: AntBmsToCan set discharge current limit
+        unique_id: antbmstocan_set_dcl_number
+        state: "{{ states('sensor.antbmstocan_discharge_current_limit') | float(0) }}"
+        min: 0
+        max: 100
+        step: 0.5
+        unit_of_measurement: A
+        set_value:
+          - action: modbus.write_register
+            data: { hub: antbmstocan, slave: 1, address: 11, value: "{{ (value * 10) | round(0) | int }}" }
+
+# Changes to what the inverter is told: scripts, so dashboard buttons can confirm first.
+# (Test battery, pause and listen only are Debugging settings: always off again after a restart.)
+script:
+  antbmstocan_inverter_me3000_pylon:
+    alias: AntBmsToCan - inverter ME3000SP Pylon
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 0, value: 0 } }]
+  antbmstocan_inverter_me3000_general_lithium:
+    alias: AntBmsToCan - inverter ME3000SP General Lithium
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 0, value: 1 } }]
+  antbmstocan_inverter_smile5:
+    alias: AntBmsToCan - inverter SMILE5
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 0, value: 2 } }]
+  antbmstocan_test_battery_on:
+    alias: AntBmsToCan - test battery on
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 28, value: 1 } }]
+  antbmstocan_test_battery_off:
+    alias: AntBmsToCan - test battery off
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 28, value: 0 } }]
+  antbmstocan_pause_can_on:
+    alias: AntBmsToCan - pause CAN
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 36, value: 1 } }]
+  antbmstocan_pause_can_off:
+    alias: AntBmsToCan - resume CAN
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 36, value: 0 } }]
+  antbmstocan_listen_only_on:
+    alias: AntBmsToCan - listen only
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 40, value: 1 } }]
+  antbmstocan_listen_only_off:
+    alias: AntBmsToCan - stop listening only
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 40, value: 0 } }]
+  antbmstocan_reset_counters:
+    alias: AntBmsToCan - reset counters
+    sequence: [{ action: modbus.write_register, data: { hub: antbmstocan, slave: 1, address: 100, value: 1 } }]
+

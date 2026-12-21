@@ -1,0 +1,309 @@
+# Home Assistant 2026.11 dashboard "ANT BMS" (url path antbms) for AntBmsToCan.
+# Built-in cards only - no HACS or custom cards needed.
+# Entity names come from homeassistant/antbmstocan.yaml (the package must be installed first).
+title: ANT BMS
+views:
+- type: sections
+  title: Battery
+  path: battery
+  icon: mdi:battery-high
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Battery
+      heading_style: title
+      icon: mdi:battery-high
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: sensor.ant_battery_data_fresh
+        state: '0'
+      card:
+        type: markdown
+        title: No BMS data
+        content: AntBmsToCan has no fresh data from the ANT BMS, so it has **stopped sending CAN** and the
+          inverter is running on its own fallback.  Check the BMS cable.
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: sensor.ant_battery_test_battery_on
+        state: '1'
+      card:
+        type: markdown
+        content: '**Test battery is on** - these figures are pretend.  It switches off at the next restart.'
+    - type: gauge
+      entity: sensor.ant_battery_soc
+      name: SOC
+      severity: { green: 50, yellow: 20, red: 0 }
+      grid_options: { columns: 6, rows: 3 }
+    - type: tile
+      entity: sensor.ant_battery_power
+      name: Power (+ charging)
+      grid_options: { columns: 6 }
+    - type: tile
+      entity: sensor.ant_battery_state
+      name: Doing
+      grid_options: { columns: 6 }
+    - type: tile
+      entity: sensor.ant_battery_voltage
+      name: Voltage
+      grid_options: { columns: 6 }
+    - type: tile
+      entity: sensor.ant_battery_current
+      name: Current
+      grid_options: { columns: 6 }
+    - type: tile
+      entity: sensor.ant_battery_capacity_remaining
+      name: Remaining
+      grid_options: { columns: 6 }
+    - type: tile
+      entity: sensor.ant_battery_mosfets
+      name: MOSFETs
+      grid_options: { columns: 6 }
+  - type: grid
+    cards:
+    - type: heading
+      heading: Cells
+      heading_style: title
+      icon: mdi:view-column
+    - type: tile
+      entity: sensor.ant_battery_highest_cell
+      name: Highest
+      grid_options: { columns: 4 }
+    - type: tile
+      entity: sensor.ant_battery_lowest_cell
+      name: Lowest
+      grid_options: { columns: 4 }
+    - type: tile
+      entity: sensor.ant_battery_cell_difference
+      name: Difference
+      grid_options: { columns: 4 }
+    - type: markdown
+      content: >
+        {% set ns = namespace(lo=99, hi=0, cells=[]) %}
+        {% for c in range(1, 23) %}{% set v = states('sensor.ant_battery_cell_' ~ c) | float(0) %}
+        {% if v > 0 %}{% set ns.cells = ns.cells + [(c, v)] %}{% set ns.lo = [ns.lo, v] | min %}{% set ns.hi = [ns.hi, v] | max %}{% endif %}{% endfor %}
+        {% if ns.cells %}```
+
+        {% for c, v in ns.cells %}{{ '%2d' | format(c) }} {{ '%.3f' | format(v) }} {{ '█' * (2 + ((v - ns.lo) / ([ns.hi - ns.lo, 0.001] | max) * 18) | round(0) | int) }}{{ '  lowest' if v == ns.lo else '  highest' if v == ns.hi else '' }}
+        {% endfor %}```{% else %}No cell readings yet.{% endif %}
+    - type: entities
+      title: Temperatures
+      entities:
+      - entity: sensor.ant_battery_sensor_1_temperature
+        name: Cells 1
+      - entity: sensor.ant_battery_sensor_2_temperature
+        name: Cells 2
+      - entity: sensor.ant_battery_sensor_3_temperature
+        name: Cells 3
+      - entity: sensor.ant_battery_sensor_4_temperature
+        name: Cells 4
+      - entity: sensor.ant_battery_mosfet_temperature
+        name: MOSFET
+      - entity: sensor.ant_battery_balancer_temperature
+        name: Balancer
+  - type: grid
+    cards:
+    - type: heading
+      heading: Last 24 hours
+      heading_style: title
+      icon: mdi:chart-line
+    - type: history-graph
+      title: SOC
+      hours_to_show: 24
+      entities: [sensor.ant_battery_soc]
+    - type: history-graph
+      title: Power (+ charging)
+      hours_to_show: 24
+      entities: [sensor.ant_battery_power]
+    - type: history-graph
+      title: Cells
+      hours_to_show: 24
+      entities: [sensor.ant_battery_highest_cell, sensor.ant_battery_lowest_cell]
+
+- type: sections
+  title: CAN
+  path: can
+  icon: mdi:swap-horizontal
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: To the inverter
+      heading_style: title
+      icon: mdi:swap-horizontal
+    - type: tile
+      entity: sensor.antbmstocan_can_status
+      name: CAN
+      grid_options: { columns: 6 }
+    - type: tile
+      entity: sensor.antbmstocan_inverter
+      name: Inverter
+      grid_options: { columns: 6 }
+    - type: tile
+      entity: sensor.antbmstocan_inverter_heard
+      name: Inverter last heard
+      grid_options: { columns: 6 }
+    - type: entities
+      title: This cycle
+      entities:
+      - entity: sensor.antbmstocan_frames_sent
+        name: Frames sent
+      - entity: sensor.antbmstocan_frames_per_cycle
+        name: Out of
+      - entity: sensor.antbmstocan_charge_allowed
+        name: Charging allowed (1 = yes)
+      - entity: sensor.antbmstocan_discharge_allowed
+        name: Discharging allowed (1 = yes)
+      - entity: sensor.antbmstocan_can_tx_errors
+        name: CAN transmit error count
+  - type: grid
+    cards:
+    - type: heading
+      heading: Health
+      heading_style: title
+      icon: mdi:heart-pulse
+    - type: entities
+      entities:
+      - entity: sensor.antbmstocan_can_cycles_ok
+        name: CAN cycles OK
+      - entity: sensor.antbmstocan_can_cycles_failed
+        name: CAN cycles with a failed frame
+      - entity: sensor.antbmstocan_bms_bad_checksum
+        name: BMS frames, bad checksum
+      - entity: sensor.antbmstocan_bms_incomplete_frames
+        name: BMS frames, incomplete
+      - entity: sensor.antbmstocan_task_max_pass
+        name: Battery task, longest pass
+      - entity: sensor.antbmstocan_uptime
+        name: Up for
+      - entity: sensor.antbmstocan_starts
+        name: Starts since first flash
+      - entity: sensor.antbmstocan_can_controller
+        name: Controller (0 MCP2515, 1 TWAI)
+    - type: button
+      name: Reset counters
+      icon: mdi:counter
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_reset_counters
+        confirmation:
+          text: Zero AntBmsToCan's BMS and CAN counters?
+
+- type: sections
+  title: Controls
+  path: controls
+  icon: mdi:tune
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Limits
+      heading_style: title
+      icon: mdi:current-dc
+    - type: markdown
+      content: These change what the inverter is told **straight away** and are kept across restarts.  Every
+        other setting is on the box's web panel (Settings), with its explanation.
+    - type: entities
+      entities:
+      - entity: number.antbmstocan_set_charge_current_limit
+        name: Charge current limit
+      - entity: number.antbmstocan_set_discharge_current_limit
+        name: Discharge current limit
+      - entity: sensor.antbmstocan_charge_voltage_per_cell
+        name: Charge voltage per cell
+      - entity: sensor.antbmstocan_discharge_voltage_per_cell
+        name: Discharge voltage per cell
+      - entity: sensor.antbmstocan_cells_setting
+        name: Cells
+  - type: grid
+    cards:
+    - type: heading
+      heading: Inverter
+      heading_style: title
+      icon: mdi:solar-power
+    - type: tile
+      entity: sensor.antbmstocan_inverter
+      name: Speaking to
+    - type: button
+      name: ME3000SP Pylon
+      icon: mdi:alpha-p-box
+      grid_options: { columns: 4 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_inverter_me3000_pylon
+        confirmation:
+          text: Switch AntBmsToCan to ME3000SP Pylon (11-bit, 500 kbit/s)?  CAN restarts at the new speed straight away.
+    - type: button
+      name: ME3000SP Gen. Lithium
+      icon: mdi:alpha-g-box
+      grid_options: { columns: 4 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_inverter_me3000_general_lithium
+        confirmation:
+          text: Switch AntBmsToCan to ME3000SP General Lithium (29-bit, 250 kbit/s)?  The inverter must be set to General Lithium too.
+    - type: button
+      name: SMILE5
+      icon: mdi:alpha-s-box
+      grid_options: { columns: 4 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_inverter_smile5
+        confirmation:
+          text: Switch AntBmsToCan to SMILE5 (29-bit, 500 kbit/s)?  Experimental.
+    - type: heading
+      heading: Debugging (all off again after a restart)
+      heading_style: subtitle
+    - type: button
+      name: Test battery on
+      icon: mdi:battery-sync
+      grid_options: { columns: 6 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_test_battery_on
+        confirmation:
+          text: Pretend to be an ANT BMS?  Only for bench testing - never with a real battery on the inverter.
+    - type: button
+      name: Test battery off
+      icon: mdi:battery
+      grid_options: { columns: 6 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_test_battery_off
+    - type: button
+      name: Pause CAN
+      icon: mdi:pause-circle
+      grid_options: { columns: 6 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_pause_can_on
+        confirmation:
+          text: Stop sending CAN to the inverter?  It will treat the battery as lost.
+    - type: button
+      name: Resume CAN
+      icon: mdi:play-circle
+      grid_options: { columns: 6 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_pause_can_off
+    - type: button
+      name: Listen only
+      icon: mdi:ear-hearing
+      grid_options: { columns: 6 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_listen_only_on
+        confirmation:
+          text: Listen only - send nothing to the inverter?
+    - type: button
+      name: Stop listening
+      icon: mdi:ear-hearing-off
+      grid_options: { columns: 6 }
+      tap_action:
+        action: perform-action
+        perform_action: script.antbmstocan_listen_only_off

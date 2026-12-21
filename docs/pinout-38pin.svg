@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 952" width="1140" height="952" role="img" aria-label="ESP32 DevKitC-style, 38-pin with each pin labelled with where it connects" font-family="Helvetica, Arial, sans-serif">
+<rect width="1140" height="952" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" fill="#111111" text-anchor="start" font-weight="700">ESP32 DevKitC-style, 38-pin</text>
+<text x="20" y="58" font-size="13" fill="#6b6b6b" text-anchor="start" font-weight="400">Seen from above: components up, aerial at the top, USB at the bottom.  Every pin, and what it connects to in AntBmsToCan.</text>
+<circle cx="26" cy="83" r="6" fill="#0057d9"/>
+<text x="38" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">CAN (SN65HVD230)</text>
+<circle cx="171.2" cy="83" r="5" fill="#ffffff" stroke="#7393c9" stroke-width="2.5"/>
+<text x="183.2" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">MCP2515 build only</text>
+<circle cx="330.79999999999995" cy="83" r="6" fill="#d14900"/>
+<text x="342.79999999999995" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">ANT BMS link</text>
+<circle cx="447.19999999999993" cy="83" r="6" fill="#b0127a"/>
+<text x="459.19999999999993" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">OLED</text>
+<circle cx="505.99999999999994" cy="83" r="6" fill="#00806a"/>
+<text x="518.0" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">Keypad</text>
+<circle cx="579.1999999999999" cy="83" r="6" fill="#e4002b"/>
+<text x="591.1999999999999" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">3.3V</text>
+<circle cx="637.9999999999999" cy="83" r="5" fill="#ffffff" stroke="#f08c00" stroke-width="2.5"/>
+<text x="649.9999999999999" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">5V</text>
+<circle cx="682.3999999999999" cy="83" r="6" fill="#111111"/>
+<text x="694.3999999999999" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">Ground</text>
+<circle cx="755.5999999999999" cy="83" r="6" fill="#8a8a8a"/>
+<text x="767.5999999999999" y="88" font-size="13" fill="#111111" text-anchor="start" font-weight="400">Leave empty</text>
+<rect x="430" y="110" width="240" height="772" rx="10" fill="#1d3557"/>
+<rect x="470" y="122" width="160" height="62" rx="4" fill="#c9ccd1"/>
+<path d="M496 132h18v18h18v-18h18v18h18v-18h18v18h18v-18h4" fill="none" stroke="#3a3f47" stroke-width="3"/>
+<text x="550" y="176" font-size="12" fill="#2a2e35" text-anchor="middle" font-weight="700">ESP-WROOM-32</text>
+<rect x="515" y="856" width="70" height="44" rx="4" fill="#c9ccd1"/>
+<text x="550" y="884" font-size="12" fill="#2a2e35" text-anchor="middle" font-weight="700">USB</text>
+<line x1="446" y1="210" x2="360" y2="210" stroke="#e4002b" stroke-width="3"/>
+<circle cx="446" cy="210" r="7" fill="#e4002b" stroke="#e4002b" stroke-width="2"/>
+<circle cx="446" cy="210" r="2.5" fill="#1d3557"/>
+<text x="460" y="214" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">3V3</text>
+<text x="350" y="215" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">SN65HVD230, OLED, 10k</tspan>  <tspan fill="#e4002b" font-weight="700">3.3V out</tspan></text>
+<line x1="446" y1="244" x2="360" y2="244" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="244" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="244" r="2.5" fill="#1d3557"/>
+<text x="460" y="248" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">EN</text>
+<text x="350" y="249" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">reset button</tspan>  <tspan fill="#8a8a8a" font-weight="700">Don't connect</tspan></text>
+<line x1="446" y1="278" x2="360" y2="278" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="278" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="278" r="2.5" fill="#1d3557"/>
+<text x="460" y="282" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">VP</text>
+<text x="366" y="272" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO36</text>
+<text x="350" y="283" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">input only</tspan>  <tspan fill="#8a8a8a" font-weight="700">Spare</tspan></text>
+<line x1="446" y1="312" x2="360" y2="312" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="312" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="312" r="2.5" fill="#1d3557"/>
+<text x="460" y="316" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">VN</text>
+<text x="366" y="306" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO39</text>
+<text x="350" y="317" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">input only</tspan>  <tspan fill="#8a8a8a" font-weight="700">Spare</tspan></text>
+<line x1="446" y1="346" x2="360" y2="346" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="346" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="346" r="2.5" fill="#1d3557"/>
+<text x="460" y="350" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">34</text>
+<text x="366" y="340" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO34</text>
+<text x="350" y="351" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">input only</tspan>  <tspan fill="#8a8a8a" font-weight="700">Spare</tspan></text>
+<line x1="446" y1="380" x2="360" y2="380" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="380" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="380" r="2.5" fill="#1d3557"/>
+<text x="460" y="384" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">35</text>
+<text x="366" y="374" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO35</text>
+<text x="350" y="385" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">input only</tspan>  <tspan fill="#8a8a8a" font-weight="700">Spare</tspan></text>
+<line x1="446" y1="414" x2="360" y2="414" stroke="#00806a" stroke-width="3"/>
+<circle cx="446" cy="414" r="7" fill="#00806a" stroke="#00806a" stroke-width="2"/>
+<circle cx="446" cy="414" r="2.5" fill="#1d3557"/>
+<text x="460" y="418" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">32</text>
+<text x="366" y="408" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO32</text>
+<text x="350" y="419" font-size="14" text-anchor="end"><tspan fill="#00806a" font-weight="700">Keypad UP</tspan></text>
+<line x1="446" y1="448" x2="360" y2="448" stroke="#0057d9" stroke-width="3"/>
+<circle cx="446" cy="448" r="7" fill="#0057d9" stroke="#0057d9" stroke-width="2"/>
+<circle cx="446" cy="448" r="2.5" fill="#1d3557"/>
+<text x="460" y="452" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">33</text>
+<text x="366" y="442" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO33</text>
+<text x="350" y="453" font-size="14" text-anchor="end"><tspan fill="#0057d9" font-weight="700">SN65HVD230 CAN RX</tspan></text>
+<line x1="446" y1="482" x2="360" y2="482" stroke="#00806a" stroke-width="3"/>
+<circle cx="446" cy="482" r="7" fill="#00806a" stroke="#00806a" stroke-width="2"/>
+<circle cx="446" cy="482" r="2.5" fill="#1d3557"/>
+<text x="460" y="486" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">25</text>
+<text x="366" y="476" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO25</text>
+<text x="350" y="487" font-size="14" text-anchor="end"><tspan fill="#00806a" font-weight="700">Keypad DWN</tspan></text>
+<line x1="446" y1="516" x2="360" y2="516" stroke="#00806a" stroke-width="3"/>
+<circle cx="446" cy="516" r="7" fill="#00806a" stroke="#00806a" stroke-width="2"/>
+<circle cx="446" cy="516" r="2.5" fill="#1d3557"/>
+<text x="460" y="520" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">26</text>
+<text x="366" y="510" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO26</text>
+<text x="350" y="521" font-size="14" text-anchor="end"><tspan fill="#00806a" font-weight="700">Keypad LFT</tspan></text>
+<line x1="446" y1="550" x2="360" y2="550" stroke="#00806a" stroke-width="3"/>
+<circle cx="446" cy="550" r="7" fill="#00806a" stroke="#00806a" stroke-width="2"/>
+<circle cx="446" cy="550" r="2.5" fill="#1d3557"/>
+<text x="460" y="554" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">27</text>
+<text x="366" y="544" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO27</text>
+<text x="350" y="555" font-size="14" text-anchor="end"><tspan fill="#00806a" font-weight="700">Keypad RHT</tspan></text>
+<line x1="446" y1="584" x2="360" y2="584" stroke="#00806a" stroke-width="3"/>
+<circle cx="446" cy="584" r="7" fill="#00806a" stroke="#00806a" stroke-width="2"/>
+<circle cx="446" cy="584" r="2.5" fill="#1d3557"/>
+<text x="460" y="588" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">14</text>
+<text x="366" y="578" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO14</text>
+<text x="350" y="589" font-size="14" text-anchor="end"><tspan fill="#00806a" font-weight="700">Keypad MID</tspan></text>
+<line x1="446" y1="618" x2="360" y2="618" stroke="#00806a" stroke-width="3"/>
+<circle cx="446" cy="618" r="7" fill="#00806a" stroke="#00806a" stroke-width="2"/>
+<circle cx="446" cy="618" r="2.5" fill="#1d3557"/>
+<text x="460" y="622" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">12</text>
+<text x="366" y="612" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO12</text>
+<text x="350" y="623" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">switch to COM only</tspan>  <tspan fill="#00806a" font-weight="700">Keypad SET</tspan></text>
+<line x1="446" y1="652" x2="360" y2="652" stroke="#111111" stroke-width="3"/>
+<circle cx="446" cy="652" r="7" fill="#111111" stroke="#ffffff" stroke-width="2"/>
+<circle cx="446" cy="652" r="2.5" fill="#1d3557"/>
+<text x="460" y="656" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">GND</text>
+<text x="350" y="657" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">keypad COM</tspan>  <tspan fill="#111111" font-weight="700">Ground</tspan></text>
+<line x1="446" y1="686" x2="360" y2="686" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="686" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="686" r="2.5" fill="#1d3557"/>
+<text x="460" y="690" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">13</text>
+<text x="366" y="680" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO13</text>
+<text x="350" y="691" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">optional, normally not connected</tspan>  <tspan fill="#8a8a8a" font-weight="700">Run enable</tspan></text>
+<line x1="446" y1="720" x2="360" y2="720" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="720" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="720" r="2.5" fill="#1d3557"/>
+<text x="460" y="724" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">SD2</text>
+<text x="366" y="714" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO9</text>
+<text x="350" y="725" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">never use</tspan>  <tspan fill="#8a8a8a" font-weight="700">Flash chip</tspan></text>
+<line x1="446" y1="754" x2="360" y2="754" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="754" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="754" r="2.5" fill="#1d3557"/>
+<text x="460" y="758" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">SD3</text>
+<text x="366" y="748" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO10</text>
+<text x="350" y="759" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">never use</tspan>  <tspan fill="#8a8a8a" font-weight="700">Flash chip</tspan></text>
+<line x1="446" y1="788" x2="360" y2="788" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="446" cy="788" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="446" cy="788" r="2.5" fill="#1d3557"/>
+<text x="460" y="792" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">CMD</text>
+<text x="366" y="782" font-size="10" fill="#6b6b6b" text-anchor="start" font-weight="400">GPIO11</text>
+<text x="350" y="793" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">never use</tspan>  <tspan fill="#8a8a8a" font-weight="700">Flash chip</tspan></text>
+<line x1="446" y1="822" x2="360" y2="822" stroke="#f08c00" stroke-width="3" stroke-dasharray="7 5"/>
+<circle cx="446" cy="822" r="7" fill="#ffffff" stroke="#f08c00" stroke-width="2"/>
+<circle cx="446" cy="822" r="2.5" fill="#1d3557"/>
+<text x="460" y="826" font-size="12" fill="#ffffff" text-anchor="start" font-weight="700">5V</text>
+<text x="350" y="827" font-size="14" text-anchor="end"><tspan fill="#6b6b6b" font-size="12">instead of USB, never both</tspan>  <tspan fill="#f08c00" font-weight="700">5V in</tspan></text>
+<line x1="654" y1="210" x2="740" y2="210" stroke="#111111" stroke-width="3"/>
+<circle cx="654" cy="210" r="7" fill="#111111" stroke="#ffffff" stroke-width="2"/>
+<circle cx="654" cy="210" r="2.5" fill="#1d3557"/>
+<text x="640" y="214" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">GND</text>
+<text x="750" y="215" font-size="14" text-anchor="start"><tspan fill="#111111" font-weight="700">Ground</tspan>  <tspan fill="#6b6b6b" font-size="12">spare: not needed</tspan></text>
+<line x1="654" y1="244" x2="740" y2="244" stroke="#7393c9" stroke-width="3" stroke-dasharray="7 5"/>
+<circle cx="654" cy="244" r="7" fill="#ffffff" stroke="#7393c9" stroke-width="2"/>
+<circle cx="654" cy="244" r="2.5" fill="#1d3557"/>
+<text x="640" y="248" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">23</text>
+<text x="734" y="238" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO23</text>
+<text x="750" y="249" font-size="14" text-anchor="start"><tspan fill="#7393c9" font-weight="700">MCP2515 SI (MOSI)</tspan>  <tspan fill="#6b6b6b" font-size="12">MCP2515 build only</tspan></text>
+<line x1="654" y1="278" x2="740" y2="278" stroke="#b0127a" stroke-width="3"/>
+<circle cx="654" cy="278" r="7" fill="#b0127a" stroke="#b0127a" stroke-width="2"/>
+<circle cx="654" cy="278" r="2.5" fill="#1d3557"/>
+<text x="640" y="282" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">22</text>
+<text x="734" y="272" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO22</text>
+<text x="750" y="283" font-size="14" text-anchor="start"><tspan fill="#b0127a" font-weight="700">OLED SCL</tspan></text>
+<line x1="654" y1="312" x2="740" y2="312" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="654" cy="312" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="654" cy="312" r="2.5" fill="#1d3557"/>
+<text x="640" y="316" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">TX</text>
+<text x="734" y="306" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO1</text>
+<text x="750" y="317" font-size="14" text-anchor="start"><tspan fill="#8a8a8a" font-weight="700">USB serial</tspan>  <tspan fill="#6b6b6b" font-size="12">leave</tspan></text>
+<line x1="654" y1="346" x2="740" y2="346" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="654" cy="346" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="654" cy="346" r="2.5" fill="#1d3557"/>
+<text x="640" y="350" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">RX</text>
+<text x="734" y="340" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO3</text>
+<text x="750" y="351" font-size="14" text-anchor="start"><tspan fill="#8a8a8a" font-weight="700">USB serial</tspan>  <tspan fill="#6b6b6b" font-size="12">leave</tspan></text>
+<line x1="654" y1="380" x2="740" y2="380" stroke="#b0127a" stroke-width="3"/>
+<circle cx="654" cy="380" r="7" fill="#b0127a" stroke="#b0127a" stroke-width="2"/>
+<circle cx="654" cy="380" r="2.5" fill="#1d3557"/>
+<text x="640" y="384" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">21</text>
+<text x="734" y="374" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO21</text>
+<text x="750" y="385" font-size="14" text-anchor="start"><tspan fill="#b0127a" font-weight="700">OLED SDA</tspan></text>
+<line x1="654" y1="414" x2="740" y2="414" stroke="#111111" stroke-width="3"/>
+<circle cx="654" cy="414" r="7" fill="#111111" stroke="#ffffff" stroke-width="2"/>
+<circle cx="654" cy="414" r="2.5" fill="#1d3557"/>
+<text x="640" y="418" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">GND</text>
+<text x="750" y="419" font-size="14" text-anchor="start"><tspan fill="#111111" font-weight="700">Ground</tspan>  <tspan fill="#6b6b6b" font-size="12">SN65HVD230, OLED, BMS</tspan></text>
+<line x1="654" y1="448" x2="740" y2="448" stroke="#7393c9" stroke-width="3" stroke-dasharray="7 5"/>
+<circle cx="654" cy="448" r="7" fill="#ffffff" stroke="#7393c9" stroke-width="2"/>
+<circle cx="654" cy="448" r="2.5" fill="#1d3557"/>
+<text x="640" y="452" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">19</text>
+<text x="734" y="442" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO19</text>
+<text x="750" y="453" font-size="14" text-anchor="start"><tspan fill="#7393c9" font-weight="700">MCP2515 SO (MISO)</tspan>  <tspan fill="#6b6b6b" font-size="12">build only, via shifter</tspan></text>
+<line x1="654" y1="482" x2="740" y2="482" stroke="#7393c9" stroke-width="3" stroke-dasharray="7 5"/>
+<circle cx="654" cy="482" r="7" fill="#ffffff" stroke="#7393c9" stroke-width="2"/>
+<circle cx="654" cy="482" r="2.5" fill="#1d3557"/>
+<text x="640" y="486" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">18</text>
+<text x="734" y="476" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO18</text>
+<text x="750" y="487" font-size="14" text-anchor="start"><tspan fill="#7393c9" font-weight="700">MCP2515 SCK</tspan>  <tspan fill="#6b6b6b" font-size="12">MCP2515 build only</tspan></text>
+<line x1="654" y1="516" x2="740" y2="516" stroke="#7393c9" stroke-width="3" stroke-dasharray="7 5"/>
+<circle cx="654" cy="516" r="7" fill="#ffffff" stroke="#7393c9" stroke-width="2"/>
+<circle cx="654" cy="516" r="2.5" fill="#1d3557"/>
+<text x="640" y="520" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">5</text>
+<text x="734" y="510" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO5</text>
+<text x="750" y="521" font-size="14" text-anchor="start"><tspan fill="#7393c9" font-weight="700">MCP2515 CS</tspan>  <tspan fill="#6b6b6b" font-size="12">MCP2515 build only</tspan></text>
+<line x1="654" y1="550" x2="740" y2="550" stroke="#d14900" stroke-width="3" stroke-dasharray="7 5"/>
+<circle cx="654" cy="550" r="7" fill="#d14900" stroke="#d14900" stroke-width="2"/>
+<circle cx="654" cy="550" r="2.5" fill="#1d3557"/>
+<text x="640" y="554" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">17</text>
+<text x="734" y="544" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO17</text>
+<text x="750" y="555" font-size="14" text-anchor="start"><tspan fill="#d14900" font-weight="700">BMS RX, via 3.5k</tspan>  <tspan fill="#6b6b6b" font-size="12">only without the ANT display</tspan></text>
+<line x1="654" y1="584" x2="740" y2="584" stroke="#d14900" stroke-width="3"/>
+<circle cx="654" cy="584" r="7" fill="#d14900" stroke="#d14900" stroke-width="2"/>
+<circle cx="654" cy="584" r="2.5" fill="#1d3557"/>
+<text x="640" y="588" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">16</text>
+<text x="734" y="578" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO16</text>
+<text x="750" y="589" font-size="14" text-anchor="start"><tspan fill="#d14900" font-weight="700">BMS TX, via 3.5k</tspan></text>
+<line x1="654" y1="618" x2="740" y2="618" stroke="#0057d9" stroke-width="3"/>
+<circle cx="654" cy="618" r="7" fill="#0057d9" stroke="#0057d9" stroke-width="2"/>
+<circle cx="654" cy="618" r="2.5" fill="#1d3557"/>
+<text x="640" y="622" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">4</text>
+<text x="734" y="612" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO4</text>
+<text x="750" y="623" font-size="14" text-anchor="start"><tspan fill="#0057d9" font-weight="700">SN65HVD230 CAN TX</tspan>  <tspan fill="#6b6b6b" font-size="12">+ 10k pull-up to 3V3</tspan></text>
+<line x1="654" y1="652" x2="740" y2="652" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="654" cy="652" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="654" cy="652" r="2.5" fill="#1d3557"/>
+<text x="640" y="656" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">0</text>
+<text x="734" y="646" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO0</text>
+<text x="750" y="657" font-size="14" text-anchor="start"><tspan fill="#8a8a8a" font-weight="700">BOOT button</tspan>  <tspan fill="#6b6b6b" font-size="12">leave</tspan></text>
+<line x1="654" y1="686" x2="740" y2="686" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="654" cy="686" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="654" cy="686" r="2.5" fill="#1d3557"/>
+<text x="640" y="690" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">2</text>
+<text x="734" y="680" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO2</text>
+<text x="750" y="691" font-size="14" text-anchor="start"><tspan fill="#8a8a8a" font-weight="700">Status LED</tspan>  <tspan fill="#6b6b6b" font-size="12">leave (LED if fitted)</tspan></text>
+<line x1="654" y1="720" x2="740" y2="720" stroke="#00806a" stroke-width="3"/>
+<circle cx="654" cy="720" r="7" fill="#00806a" stroke="#00806a" stroke-width="2"/>
+<circle cx="654" cy="720" r="2.5" fill="#1d3557"/>
+<text x="640" y="724" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">15</text>
+<text x="734" y="714" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO15</text>
+<text x="750" y="725" font-size="14" text-anchor="start"><tspan fill="#00806a" font-weight="700">Keypad RST (Back)</tspan>  <tspan fill="#6b6b6b" font-size="12">switch to COM only</tspan></text>
+<line x1="654" y1="754" x2="740" y2="754" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="654" cy="754" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="654" cy="754" r="2.5" fill="#1d3557"/>
+<text x="640" y="758" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">SD1</text>
+<text x="734" y="748" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO8</text>
+<text x="750" y="759" font-size="14" text-anchor="start"><tspan fill="#8a8a8a" font-weight="700">Flash chip</tspan>  <tspan fill="#6b6b6b" font-size="12">never use</tspan></text>
+<line x1="654" y1="788" x2="740" y2="788" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="654" cy="788" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="654" cy="788" r="2.5" fill="#1d3557"/>
+<text x="640" y="792" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">SD0</text>
+<text x="734" y="782" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO7</text>
+<text x="750" y="793" font-size="14" text-anchor="start"><tspan fill="#8a8a8a" font-weight="700">Flash chip</tspan>  <tspan fill="#6b6b6b" font-size="12">never use</tspan></text>
+<line x1="654" y1="822" x2="740" y2="822" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<circle cx="654" cy="822" r="7" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="654" cy="822" r="2.5" fill="#1d3557"/>
+<text x="640" y="826" font-size="12" fill="#ffffff" text-anchor="end" font-weight="700">CLK</text>
+<text x="734" y="816" font-size="10" fill="#6b6b6b" text-anchor="end" font-weight="400">GPIO6</text>
+<text x="750" y="827" font-size="14" text-anchor="start"><tspan fill="#8a8a8a" font-weight="700">Flash chip</tspan>  <tspan fill="#6b6b6b" font-size="12">never use</tspan></text>
+<text x="20" y="930" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="400">Dashed: optional (GPIO17 only without the ANT display; 5V in only instead of USB) or the MCP2515 build only (can-mcp2515.svg).  Wiring: wiring-38pin.svg.</text>
+</svg>

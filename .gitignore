@@ -5,3 +5,8 @@ build/
 .vscode/launch.json
 .vscode/ipch
 .DS_Store
+# Local secrets - NEVER commit (template: include/secrets.h.example).  Also in include/.gitignore.
+include/secrets.h
+# Panel simulator build output
+tools/panel-sim/build/
+__pycache__/

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 874" width="900" height="874" role="img" aria-label="CAN bus: one twisted pair with a 120 ohm terminator at each end; RJ45 T568B pin colours with CAN H on pin 4 (blue) and CAN L on pin 5 (white/blue); the SMILE5's BMS and CAN/RS485 socket pinouts; meter check" font-family="Helvetica, Arial, sans-serif">
+<rect width="900" height="874" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" fill="#111111" text-anchor="start" font-weight="700">CAN: the cable, the plug and a meter check</text>
+<text x="20" y="58" font-size="13" fill="#6b6b6b" text-anchor="start" font-weight="400">How the CAN pair runs, which RJ45 pins it uses, and how to check it with a multimeter.</text>
+<text x="20" y="100" font-size="16" fill="#111111" text-anchor="start" font-weight="700">1.  One cable, a terminator at each end</text>
+<rect x="40" y="130" width="210" height="150" rx="6" fill="#ffffff" stroke="#0057d9" stroke-width="2"/>
+<rect x="650" y="130" width="210" height="150" rx="6" fill="#ffffff" stroke="#0057d9" stroke-width="2"/>
+<line x1="20" y1="330" x2="880" y2="330" stroke="#d0d4da" stroke-width="1"/>
+<text x="20" y="360" font-size="16" fill="#111111" text-anchor="start" font-weight="700">2.  The RJ45 plug (T568B colours) and the SMILE5's sockets</text>
+<path d="M110 170 L110 186" fill="none" stroke="#0057d9" stroke-width="2" stroke-linejoin="round"/>
+<path d="M110 224 L110 240" fill="none" stroke="#0057d9" stroke-width="2" stroke-linejoin="round"/>
+<path d="M790 170 L790 186" fill="none" stroke="#0057d9" stroke-width="2" stroke-linejoin="round"/>
+<path d="M790 224 L790 240" fill="none" stroke="#0057d9" stroke-width="2" stroke-linejoin="round"/>
+<path d="M110 170 L790 170" fill="none" stroke="#0057d9" stroke-width="3" stroke-linejoin="round"/>
+<path d="M110 240 L790 240" fill="none" stroke="#0057d9" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="110" cy="170" r="5" fill="#0057d9"/>
+<circle cx="110" cy="240" r="5" fill="#0057d9"/>
+<circle cx="790" cy="170" r="5" fill="#0057d9"/>
+<circle cx="790" cy="240" r="5" fill="#0057d9"/>
+<text x="145.0" y="122" font-size="14" fill="#111111" text-anchor="middle" font-weight="700">AntBmsToCan</text>
+<text x="755.0" y="122" font-size="14" fill="#111111" text-anchor="middle" font-weight="700">Inverter</text>
+<rect x="102" y="186" width="16" height="38" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+<text x="126" y="210.0" font-size="13" fill="#111111" text-anchor="start" font-weight="700">120 Ω</text>
+<rect x="782" y="186" width="16" height="38" fill="#ffffff" stroke="#111" stroke-width="2.5"/>
+<text x="774" y="210.0" font-size="13" fill="#111111" text-anchor="end" font-weight="700">120 Ω</text>
+<text x="54" y="162" font-size="12" fill="#111111" text-anchor="start" font-weight="700">CAN H</text>
+<text x="54" y="258" font-size="12" fill="#111111" text-anchor="start" font-weight="700">CAN L</text>
+<text x="846" y="162" font-size="12" fill="#111111" text-anchor="end" font-weight="700">CAN H</text>
+<text x="846" y="258" font-size="12" fill="#111111" text-anchor="end" font-weight="700">CAN L</text>
+<text x="145.0" y="272" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="400">on the CAN board / module</text>
+<text x="755.0" y="272" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="400">built in</text>
+<text x="450.0" y="160" font-size="12" fill="#0057d9" text-anchor="middle" font-weight="700">CAN H: pin 4, blue</text>
+<text x="450.0" y="260" font-size="12" fill="#0057d9" text-anchor="middle" font-weight="700">CAN L: pin 5, white/blue</text>
+<text x="450.0" y="203.0" font-size="12" fill="#6b6b6b" text-anchor="middle" font-weight="400">one twisted pair</text>
+<text x="450.0" y="218.0" font-size="12" fill="#6b6b6b" text-anchor="middle" font-weight="400">of a network cable</text>
+<text x="450" y="306" font-size="13" fill="#111" text-anchor="middle" font-weight="700">Terminated once at each end: about 60 Ω across H-L with everything off.  Don't join other devices into this cable.</text>
+<path d="M40 414h168v150h-30l-12 30h-84l-12 -30h-30z" fill="#eef3f8" stroke="#555" stroke-width="2" stroke-linejoin="round"/>
+<rect x="52.5" y="448" width="10" height="120" fill="#ffffff" stroke="#f28c28" stroke-width="1.5"/><line x1="57.5" y1="448" x2="57.5" y2="568" stroke="#f28c28" stroke-width="4" stroke-dasharray="8 8"/>
+<rect x="52.5" y="420" width="10" height="22" rx="1" fill="#d8b24a" stroke="#9a7a20"/>
+<text x="57.5" y="406" font-size="13" fill="#111" text-anchor="middle" font-weight="700">1</text>
+<rect x="71.5" y="448" width="10" height="120" fill="#f28c28" stroke="#f28c28" stroke-width="1.5"/>
+<rect x="71.5" y="420" width="10" height="22" rx="1" fill="#d8b24a" stroke="#9a7a20"/>
+<text x="76.5" y="406" font-size="13" fill="#111" text-anchor="middle" font-weight="700">2</text>
+<rect x="90.5" y="448" width="10" height="120" fill="#ffffff" stroke="#2e9e44" stroke-width="1.5"/><line x1="95.5" y1="448" x2="95.5" y2="568" stroke="#2e9e44" stroke-width="4" stroke-dasharray="8 8"/>
+<rect x="90.5" y="420" width="10" height="22" rx="1" fill="#d8b24a" stroke="#9a7a20"/>
+<text x="95.5" y="406" font-size="13" fill="#111" text-anchor="middle" font-weight="700">3</text>
+<rect x="109.5" y="448" width="10" height="120" fill="#1f5fd6" stroke="#1f5fd6" stroke-width="1.5"/>
+<rect x="109.5" y="420" width="10" height="22" rx="1" fill="#d8b24a" stroke="#9a7a20"/>
+<text x="114.5" y="406" font-size="13" fill="#0057d9" text-anchor="middle" font-weight="700">4</text>
+<rect x="128.5" y="448" width="10" height="120" fill="#ffffff" stroke="#1f5fd6" stroke-width="1.5"/><line x1="133.5" y1="448" x2="133.5" y2="568" stroke="#1f5fd6" stroke-width="4" stroke-dasharray="8 8"/>
+<rect x="128.5" y="420" width="10" height="22" rx="1" fill="#d8b24a" stroke="#9a7a20"/>
+<text x="133.5" y="406" font-size="13" fill="#0057d9" text-anchor="middle" font-weight="700">5</text>
+<rect x="147.5" y="448" width="10" height="120" fill="#2e9e44" stroke="#2e9e44" stroke-width="1.5"/>
+<rect x="147.5" y="420" width="10" height="22" rx="1" fill="#d8b24a" stroke="#9a7a20"/>
+<text x="152.5" y="406" font-size="13" fill="#111" text-anchor="middle" font-weight="700">6</text>
+<rect x="166.5" y="448" width="10" height="120" fill="#ffffff" stroke="#8b5a2b" stroke-width="1.5"/><line x1="171.5" y1="448" x2="171.5" y2="568" stroke="#8b5a2b" stroke-width="4" stroke-dasharray="8 8"/>
+<rect x="166.5" y="420" width="10" height="22" rx="1" fill="#d8b24a" stroke="#9a7a20"/>
+<text x="171.5" y="406" font-size="13" fill="#111" text-anchor="middle" font-weight="700">7</text>
+<rect x="185.5" y="448" width="10" height="120" fill="#8b5a2b" stroke="#8b5a2b" stroke-width="1.5"/>
+<rect x="185.5" y="420" width="10" height="22" rx="1" fill="#d8b24a" stroke="#9a7a20"/>
+<text x="190.5" y="406" font-size="13" fill="#111" text-anchor="middle" font-weight="700">8</text>
+<rect x="90" y="594" width="68" height="34" fill="#9aa3ad" stroke="#555" stroke-width="1.5"/>
+<text x="230" y="424" font-size="12" fill="#333" text-anchor="start" font-weight="400">1  white/orange</text>
+<text x="230" y="444" font-size="12" fill="#333" text-anchor="start" font-weight="400">2  orange</text>
+<text x="230" y="464" font-size="12" fill="#333" text-anchor="start" font-weight="400">3  white/green</text>
+<text x="230" y="484" font-size="12" fill="#0057d9" text-anchor="start" font-weight="700">4  blue</text>
+<text x="326" y="484" font-size="12" fill="#0057d9" text-anchor="start" font-weight="700">CAN H</text>
+<text x="230" y="504" font-size="12" fill="#0057d9" text-anchor="start" font-weight="700">5  white/blue</text>
+<text x="326" y="504" font-size="12" fill="#0057d9" text-anchor="start" font-weight="700">CAN L</text>
+<text x="230" y="524" font-size="12" fill="#333" text-anchor="start" font-weight="400">6  green</text>
+<text x="230" y="544" font-size="12" fill="#333" text-anchor="start" font-weight="400">7  white/brown</text>
+<text x="230" y="564" font-size="12" fill="#333" text-anchor="start" font-weight="400">8  brown</text>
+<text x="40" y="654" font-size="12" fill="#111" text-anchor="start" font-weight="400">Plug with its clip at the back, contacts facing</text>
+<text x="40" y="670" font-size="12" fill="#111" text-anchor="start" font-weight="400">you, cable hanging down: pin 1 on the left.</text>
+<text x="40" y="686" font-size="12" fill="#111" text-anchor="start" font-weight="400">Looking into a socket with its clip slot at</text>
+<text x="40" y="702" font-size="12" fill="#111" text-anchor="start" font-weight="400">the bottom: pin 1 on the left too.</text>
+<text x="400" y="388" font-size="13" fill="#111111" text-anchor="start" font-weight="700">Bench SMILE5's sockets, left to right</text>
+<rect x="400" y="400" width="88" height="40" rx="6" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<text x="444.0" y="425" font-size="12" fill="#333" text-anchor="middle" font-weight="700">DRED</text>
+<rect x="496" y="400" width="88" height="40" rx="6" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<text x="540.0" y="425" font-size="12" fill="#333" text-anchor="middle" font-weight="700">METER</text>
+<rect x="592" y="400" width="88" height="40" rx="6" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<text x="636.0" y="425" font-size="12" fill="#333" text-anchor="middle" font-weight="700">LAN</text>
+<rect x="688" y="400" width="88" height="40" rx="6" fill="#eef4ff" stroke="#0057d9" stroke-width="2"/>
+<text x="732.0" y="425" font-size="12" fill="#0057d9" text-anchor="middle" font-weight="700">BMS</text>
+<rect x="784" y="400" width="88" height="40" rx="6" fill="#ffffff" stroke="#8a8a8a" stroke-width="2"/>
+<text x="828.0" y="425" font-size="12" fill="#333" text-anchor="middle" font-weight="700">CAN/RS485</text>
+<text x="732.0" y="458" font-size="11" fill="#0057d9" text-anchor="middle" font-weight="700">AntBmsToCan</text>
+<text x="828.0" y="458" font-size="11" fill="#6b6b6b" text-anchor="middle" font-weight="400">AlphaRTU2TCP</text>
+<text x="400" y="494" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="400">The two sockets that use the blue pair (manual 6.6.3):</text>
+<text x="400" y="518" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="700">Socket</text>
+<text x="530" y="518" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="700">pin 2</text>
+<text x="620" y="518" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="700">pin 4</text>
+<text x="710" y="518" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="700">pin 5</text>
+<text x="800" y="518" font-size="12" fill="#6b6b6b" text-anchor="start" font-weight="700">pin 7</text>
+<line x1="400" y1="526" x2="880" y2="526" stroke="#d0d4da"/>
+<text x="400" y="548" font-size="13" fill="#0057d9" text-anchor="start" font-weight="700">BMS</text>
+<text x="530" y="548" font-size="13" fill="#333" text-anchor="start" font-weight="400">RS485_A4</text>
+<text x="620" y="548" font-size="13" fill="#0057d9" text-anchor="start" font-weight="700">CAN1_H</text>
+<text x="710" y="548" font-size="13" fill="#0057d9" text-anchor="start" font-weight="700">CAN1_L</text>
+<text x="800" y="548" font-size="13" fill="#333" text-anchor="start" font-weight="400">RS485_B4</text>
+<text x="400" y="578" font-size="13" fill="#333" text-anchor="start" font-weight="700">CAN/RS485</text>
+<text x="400" y="593" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="400">(manual: RS485)</text>
+<text x="530" y="578" font-size="13" fill="#333" text-anchor="start" font-weight="400">-</text>
+<text x="620" y="578" font-size="13" fill="#333" text-anchor="start" font-weight="400">RS485_B</text>
+<text x="710" y="578" font-size="13" fill="#333" text-anchor="start" font-weight="400">RS485_A</text>
+<text x="800" y="578" font-size="13" fill="#333" text-anchor="start" font-weight="400">-</text>
+<text x="530" y="593" font-size="11" fill="#6b6b6b" text-anchor="start" font-weight="400">AlphaRTU2TCP's Modbus socket</text>
+<line x1="400" y1="604" x2="880" y2="604" stroke="#d0d4da"/>
+<text x="400" y="626" font-size="12" fill="#333" text-anchor="start" font-weight="400">No ground pin on any of them.  Same blue pair, different job:</text>
+<text x="400" y="642" font-size="12" fill="#333" text-anchor="start" font-weight="700">AntBmsToCan goes in BMS, not CAN/RS485.</text>
+<rect x="20" y="744" width="860" height="110" rx="8" fill="#f6f7f9" stroke="#d0d4da"/>
+<text x="34" y="768" font-size="14" fill="#111111" text-anchor="start" font-weight="700">Meter check at the SMILE5's BMS socket, pins 4 and 5</text>
+<text x="34" y="790" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  SMILE5 off: about 120 Ω between pins 4 and 5 (its own terminator).</text>
+<text x="34" y="810" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  SMILE5 on: about 0 V between them while idle. An RS485 pair shows a few volts: wrong socket or wrong pair.</text>
+<text x="34" y="830" font-size="12" fill="#333" text-anchor="start" font-weight="400">•  Everything connected, everything off: about 60 Ω (both terminators, 120 Ω in parallel with 120 Ω).</text>
+</svg>
