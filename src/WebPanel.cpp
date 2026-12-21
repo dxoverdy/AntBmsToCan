@@ -94,7 +94,8 @@ h2{font-size:14px;margin:16px 0 4px;color:#e8edf3}
 <details id="wifi"><summary>WiFi and device name</summary>
  <div class="f">
   <label for="wn">Device name</label><input id="wn" maxlength="31" autocomplete="off">
-  <label for="ws">Network</label><input id="ws" list="nets" maxlength="32" autocomplete="off"><datalist id="nets"></datalist>
+  <label for="ws">Network</label><input id="ws" maxlength="32" autocomplete="off">
+  <label for="nets" hidden>In range</label><select id="nets" hidden></select>
   <label for="wp">Password</label><input id="wp" type="password" maxlength="64" placeholder="unchanged" autocomplete="new-password">
  </div>
  <div class="acts"><button id="scan">Find networks</button><button id="join">Connect</button><button id="wclr">Clear</button></div>
@@ -185,11 +186,22 @@ async function wifiLoad(){try{const j=await(await fetch('/api/wifi',{cache:'no-s
  ws.textContent=(j.connected?'Connected to '+j.ssid+' ('+j.ip+', '+j.rssi+' dBm)':'Not connected')+(j.builtIn?' - the built-in network':' - a saved network');}catch(e){}}
 $('wifi').addEventListener('toggle',e=>{if(e.target.open)wifiLoad();});
 $('scan').onclick=async()=>{ws.textContent='Looking for networks...';try{const l=await(await fetch('/api/wifi/scan')).json();
- const d=$('nets');d.replaceChildren(...l.map(n=>{const o=document.createElement('option');o.value=n.ssid;o.label=n.rssi+' dBm'+(n.open?', open':'');return o;}));
- ws.textContent=l.length+' networks found - pick one in the Network box';}catch(e){ws.textContent='Scan failed';}};
+ const d=$('nets'),h=document.createElement('option');h.value='';h.textContent='Pick one of '+l.length+' to fill in Network';
+ d.replaceChildren(h,...l.map(n=>{const o=document.createElement('option');o.value=n.ssid;o.textContent=n.ssid+'  ('+n.rssi+' dBm'+(n.open?', open':'')+')';o.dataset.open=n.open?1:'';return o;}));
+ d.hidden=d.previousElementSibling.hidden=false;
+ ws.textContent=l.length+' networks found - pick one from In range, or type a hidden one in Network';}catch(e){ws.textContent='Scan failed';}};
+$('nets').onchange=e=>{const o=e.target.selectedOptions[0];if(!o.value)return;$('ws').value=o.value;$('wp').value='';if(!o.dataset.open)$('wp').focus();};
 $('join').onclick=async()=>{const b=new URLSearchParams({deviceName:$('wn').value,ssid:$('ws').value});if($('wp').value!=='')b.set('password',$('wp').value);
  try{const j=await(await fetch('/api/wifi/connect',{method:'POST',body:b})).json();
- ws.textContent=j.ok?'Trying '+j.ssid+' as '+j.deviceName+'.  If it works, the box is at '+j.deviceName+'.local (this page may lose contact); if not, it is back within 25 seconds.':j.error;}catch(e){ws.textContent='Request failed';}};
+ if(j.ok){ws.textContent='Trying '+j.ssid+' as '+j.deviceName+'...';follow(j.ssid,j.deviceName,Date.now());}else ws.textContent=j.error;}catch(e){ws.textContent='Request failed';}};
+// Follow the attempt: the box is off this network while it tries, so a check that gets no answer just waits for the next.
+let jt;function follow(ssid,name,t0){clearTimeout(jt);jt=setTimeout(async()=>{const s=Math.round((Date.now()-t0)/1000);
+ try{const j=await(await fetch('/api/wifi',{cache:'no-store',signal:AbortSignal.timeout(3000)})).json();
+  if(j.join=='joined'){ws.textContent='Joined '+ssid+' and saved - the box is at '+name+'.local ('+j.ip+')';return;}
+  if(j.join=='failed'){ws.textContent="Couldn't join "+ssid+' (wrong password, or out of range?) - back on '+j.ssid+', nothing saved';$('wp').value='';return;}
+  ws.textContent='Trying '+ssid+' as '+name+'... '+s+'s';}
+ catch(e){ws.textContent='Trying '+ssid+'... '+s+'s (the box is off this network while it tries)';}
+ if(s<90)follow(ssid,name,t0);else ws.textContent='No answer for 90s.  If it joined '+ssid+' it is at '+name+'.local on that network; if not, reload this page.';},2000);}
 $('wclr').onclick=async()=>{if(!confirm('Forget the saved network and device name, and go back to the built-in network?'))return;
  try{const j=await(await fetch('/api/wifi/clear',{method:'POST'})).json();ws.textContent=j.ok?'Cleared - reconnecting to the built-in network':j.error;}catch(e){ws.textContent='Request failed';}};
 $('up').onclick=async()=>{const f=$('fw').files[0],u=$('ust');if(!f)return;if(!confirm('Install '+f.name+'?  The box restarts.'))return;
