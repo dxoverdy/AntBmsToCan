@@ -1,7 +1,7 @@
 # AntBmsToCan
 ## An ESP32 and MCP2515/TJA1050 CAN module based DIY project to enable CAN-bus comms between inverters and DIY solar batteries which use AntBMS.
 
-The project needs very little soldering, making use of off-the-shelf components and jumper wires to do most of the heavy lifting.  That said, if you are making your own solar battery the chances are you are not adverse to soldering anyway.  The project makes use of robust and reliable components in order to ensure solid communication between the BMS and the inverter.  I have been running it continually now for three months without hiccup.  It supports, for use during testing and configuration only, WiFi and MQTT so that values, errors and other output can be easily consumed to help debugging - ideal when you don't have the means to run a laptop or desktop over to where your battery lives.
+The project needs very little soldering, making use of off-the-shelf components and jumper wires to do most of the heavy lifting.  That said, if you are making your own solar battery the chances are you are not adverse to soldering anyway.  The project makes use of robust and reliable components in order to ensure solid communication between the BMS and the inverter.  It has been running continually on a SOFAR ME3000SP since late 2023 without a hiccup.  It optionally supports WiFi and MQTT so that values, errors and other output can be easily consumed to help debugging - ideal when you don't have the means to run a laptop or desktop over to where your battery lives.
 
 
 It's designed to run on an ESP32 microcontroller with a small amount of supporting components.  Estimated cost to build is around £15.
@@ -25,7 +25,7 @@ Any SOFAR inverters - using Pylontech
 <a href="Pics\IMG_1452.JPG" target="_new"><img src="Pics\IMG_1452.JPG" alt="Assembled" width="500"/></a>
 
 
-We will run through the MQTT communications first to get them out of the way, we will then look at building and implementation.  I will endeavour to help if you get stuck.  Try email or [Facebook](https://www.facebook.com/mydan100/).
+We will run through how it works and the optional MQTT communications first, then look at building and implementation.  I will endeavour to help if you get stuck.  Try email or [Facebook](https://www.facebook.com/mydan100/).
 
 
 Enjoy.
@@ -34,138 +34,170 @@ Enjoy.
 Daniel Young 2023/24 [daniel@mydan.com](daniel@mydan.com)
 
 
-# MQTT Communication
-**WiFi and MQTT support is only provided to assist in debugging!  Only use WiFi and MQTT during debugging, as WiFi and MQTT connectivity is a blocking requirement - i.e. the program will hold until WiFi and MQTT is connected.  This means if WiFi or MQTT connection drops, the comms between your AntBMS and your inverter will stop meaning your inverter will go into fault mode and will need bringing back out!!**
+# How It Works
 
-## Current State
+## Listening to the BMS
+The ANT BMS sends a 140 byte status frame whenever it is asked for one, normally by its display.  AntBmsToCan feeds every byte it hears into a parser which never waits for data: it looks for the frame header (`AA 55 AA FF`), collects the rest of the frame, and then validates it:
+
+- the checksum must be correct, and
+- the number of cells reported must match `CELL_COUNT`. This stops a corrupt frame from changing the charge/discharge voltages sent to the inverter, because those voltages scale with the cell count.
+
+A frame that passes both checks becomes the "latest status".  It doesn't matter who asked for the frame (the display, or AntBmsToCan when there is no display), so it works the same either way.
+
+## Talking to the inverter
+Separately, once a second (the interval the Pylontech protocol specifies), the latest status is turned into a set of CAN messages and sent to the inverter.
+
+- **If no valid frame has been received for 10 seconds** (`BMS_STALE_TIMEOUT`), AntBmsToCan **stops sending**.  The inverter then falls back to its own "lost the BMS" handling rather than charging or discharging on stale numbers.
+- Each CAN message is checked after sending (did it actually get onto the bus and acknowledged?) and retried up to 3 times.  A failed message doesn't stop the others from being sent.
+- Every 5 seconds the MCP2515 is checked to make sure it is still configured correctly (e.g. after a power glitch) and is re-initialised if not.
+- A watchdog restarts the ESP32 if the program ever stalls for 8 seconds.
+
+The inverter sends its own message (`0x305`) once a second.  AntBmsToCan doesn't need it, but it counts it as a sign the inverter is alive.
+
+## CAN Messages
+All messages are standard (11 bit) IDs at 500 kbps.  Multi-byte values are little endian (low byte first).  The Pylontech specification is [here](Pics/pylon-bms-protocol-can-can-20161103.pdf).
+
+There are two profiles, chosen with `CAN_PROFILE`:
+- `CAN_PROFILE_LEGACY` (default): byte for byte what AntBmsToCan has sent since 2023, quirks and all.  Proven on a SOFAR ME3000SP.
+- `CAN_PROFILE_PYLON_SPEC`: follows the Pylontech document.
+
+Example values are from a real 22S LTO frame: 56.0 V, 99% SOC, ANT current +4.3 A, both MOSFETs on.  The temperatures are MOSFET 20 °C and cell sensors 17/17/18/18 °C.
+
+| ID | Contents | LEGACY | PYLON_SPEC |
+|---|---|---|---|
+| 0x351 | Charge voltage limit (0.1 V), charge current limit (0.1 A), discharge current limit (0.1 A), discharge voltage limit (0.1 V) | `3F 02 90 01 90 01 AD 01`<br>57.5 V, 40 A, 40 A, 42.9 V | Same |
+| 0x355 | SOC (%), SOH (%), SOC × 10 | `63 00 64 00 DE 03 00 00` | Same |
+| 0x356 | Voltage (0.01 V), current (0.1 A, positive = charging), temperature (0.1 °C) | `E0 15 D5 FF C8 00 00 00`<br>Temperature is the BMS **MOSFET** | `E0 15 D5 FF B4 00`<br>Temperature is the **hottest connected cell sensor** (falls back to the MOSFET) |
+| 0x359 | Protection flags, alarm flags, pack count, `'P'`, `'N'` | `00 00 00 00 00 00 00 00` | `00 00 00 00 01 50 4E` |
+| 0x35C | Bit 7 charge enable, bit 6 discharge enable | `00 00 00 00 00 00 00 00`<br>(read literally: both disabled, which the SOFAR ignores) | `C0 00` both enabled.  With `CAN_SPEC_ENABLE_FLAGS_FROM_BMS`, each bit follows its BMS MOSFET |
+| 0x35E | Manufacturer name | `PYLOYLON` (a long standing quirk) | `PYLON   ` |
+
+If you try `CAN_PROFILE_PYLON_SPEC`, do it while you can watch the inverter.  If it misbehaves, go back to `CAN_PROFILE_LEGACY`.
+
+### Current sign
+The inverter expects positive current to mean charging.  By default AntBmsToCan negates the ANT's current reading, as JuWorkshop's original did.  To check this is right for your BMS, watch `current` (as reported by the ANT) in the serial output (`LOG_LEVEL_DEBUG`) or MQTT **while the battery is charging**.  If it is positive, set `ANT_CURRENT_POSITIVE_IS_CHARGE` to `true`.
+
+A SOFAR ME3000SP's own view can be read with [Sofar2mqtt](https://github.com/cmcgerty/Sofar2mqtt).  Its `battery_power` is a raw unsigned 16 bit number: values below 32768 mean charging and values above mean discharging.
+
+
+# Serial Output
+Connect the USB port and open a serial monitor at 115200 baud (`pio device monitor`).  The amount of output is set by `LOG_LEVEL`:
+
+- `LOG_LEVEL_ERROR`: problems only.
+- `LOG_LEVEL_INFO` (default): problems, plus a single line per CAN cycle:
+  ```
+  CAN 6/6 sent | 56.0V -4.3A 99% | cells 2.500-2.573V | 20.0C | BMS age 412ms
+  ```
+  The current and temperature are the values sent to the inverter.  "BMS age" is how old the BMS data was when sent.
+- `LOG_LEVEL_DEBUG`: everything.  This includes every raw BMS frame, every decoded value with the MOSFET/balancer status explained, and every CAN message sent and received.  It's useful for setting up, and too chatty to leave on.
+
+
+# MQTT Communication
+WiFi and MQTT are optional and off by default (`USE_WIFI_AND_MQTT`).  The program no longer waits for WiFi or MQTT.  It connects in the background and retries now and again.  The CAN messages carry on if WiFi or the broker is unavailable.  However, an attempt to reach an unavailable broker can still hold up the program for a couple of seconds, so for now **WiFi and MQTT are still recommended for testing only**.  Moving them onto their own task, so they can never delay the CAN messages, is planned.
+
+## bms/details
 The MQTT topic to subscribe to is:
 ```
 AntBmsToCan/bms/details
 ```
-### bms/details
-By default, every 10 seconds a message will be sent out on this topic.  The payload is a JSON of name/value pairs of every reading out of the BMS.  As such, your results will look like so:
+Every 10 seconds a message is sent on this topic.  The payload is a JSON object of every reading from the BMS, plus AntBmsToCan's own counters, for example:
 
 ```
 {
-    "rawTotalVoltage": %d,
-    "rawCurrent": %d,
-    "rawCurrentAsFloat": %d,
-    "rawSoc": %d,
-    "rawTemperatureMosfet": %d,
-    "rawMaxCellVoltage": %d,
-    "rawMinCellVoltage": %d,
-    "totalVoltage": %d,
-    "cells": %d,
-    "cellVoltage1": %d,
-    "cellVoltage2": %d,
-    "cellVoltage3": %d,
-    "cellVoltage4": %d,
-    "cellVoltage5": %d,
-    "cellVoltage6": %d,
-    "cellVoltage7": %d,
-    "cellVoltage8": %d,
-    "cellVoltage9": %d,
-    "cellVoltage10": %d,
-    "cellVoltage11": %d,
-    "cellVoltage12": %d,
-    "cellVoltage13": %d,
-    "cellVoltage14": %d,
-    "cellVoltage15": %d,
-    "cellVoltage16": %d,
-    "cellVoltage17": %d,
-    "cellVoltage18": %d,
-    "cellVoltage19": %d,
-    "cellVoltage20": %d,
-    "cellVoltage21": %d,
-    "cellVoltage22": %d,
-    "cellVoltage23": %d,
-    "cellVoltage24": %d,
-    "cellVoltage25": %d,
-    "cellVoltage26": %d,
-    "cellVoltage27": %d,
-    "cellVoltage28": %d,
-    "cellVoltage29": %d,
-    "cellVoltage30": %d,
-    "cellVoltage31": %d,
-    "cellVoltage32": %d,
-    "current": %d,
-    "soc": %d,
-    "totalBatteryCapacitySetting": %d,
-    "capacityRemaining": %d,
-    "batteryCycleCapacity": %d,
-    "totalRuntime": %d,
-    "temperatures1Mosfet": %d,
-    "temperatures2Balancer": %d,
-    "temperatures3Sensor1": %d,
-    "temperatures4Sensor2": %d,
-    "temperatures5Sensor3": %d,
-    "temperatures6Sensor4": %d,
-    "chargeMosfetStatus": %d,
-    "chargingSwitch": %d,
-    "dischargeMosfetStatus": %d,
-    "dischargingSwitch": %d,
-    "balancerStatus": %d,
-    "balancerSwitch": %d,
-    "power": %d,
-    "cellWithHighestVoltage": %d,
-    "maxCellVoltage": %d,
-    "cellWithLowestVoltage": %d,
-    "minCellVoltage": %d,
-    "deltaCellVoltage": %d,
-    "averageCellVoltage": %d,
-    "batteryStrings": %d,
-    "_bmsValidResponseCounter": %c,
-    "_bmsInvalidResponseCounter": %c,
-    "_canSuccessCounter": %c,
-    "_canFailureCounter": %c
+    "rawTotalVoltage": 560,              (0.1 V)
+    "rawCurrent": 43,                    (0.1 A, signed, as reported by the ANT)
+    "rawSoc": 99,
+    "rawTemperatureMosfet": 20,
+    "rawMaxCellVoltage": 2573,           (mV)
+    "rawMinCellVoltage": 2500,           (mV)
+    "totalVoltage": 56.0,
+    "cells": 22,
+    "cellVoltage1": 2.532,               (one per cell, up to "cells")
+    ...
+    "current": 4.3,                      (A, as reported by the ANT)
+    "soc": 99,
+    "totalBatteryCapacitySetting": 120.000,
+    "capacityRemaining": 116.718,
+    "batteryCycleCapacity": 15249.378,
+    "totalRuntime": 33540491,            (s, the BMS's own uptime)
+    "temperatures1Mosfet": 20,
+    "temperatures2Balancer": 19,
+    "temperatures3Sensor1": 17,
+    "temperatures4Sensor2": 17,
+    "temperatures5Sensor3": 18,
+    "temperatures6Sensor4": 18,
+    "chargeMosfetStatus": 1,
+    "chargeMosfetStatusText": "On",
+    "chargingSwitch": 1,
+    "dischargeMosfetStatus": 1,
+    "dischargeMosfetStatusText": "On",
+    "dischargingSwitch": 1,
+    "balancerStatus": 0,
+    "balancerStatusText": "Off",
+    "balancerSwitch": 0,
+    "power": 240,                        (W)
+    "cellWithHighestVoltage": 18,
+    "maxCellVoltage": 2.573,
+    "cellWithLowestVoltage": 7,
+    "minCellVoltage": 2.500,
+    "deltaCellVoltage": 0.073,
+    "averageCellVoltage": 2.545,
+    "batteryStrings": 22,
+    "canCurrent": -4.3,                  (A, as sent to the inverter)
+    "canTemperature": 20.0,              (C, as sent to the inverter)
+    "canProfile": "LEGACY",
+    "bmsDataAgeMs": 412,
+    "_bmsValidResponseCounter": 1234,
+    "_bmsInvalidResponseCounter": 0,     (sum of the three below)
+    "_bmsBadChecksumCounter": 0,
+    "_bmsBadCellCountCounter": 0,
+    "_bmsPartialFrameCounter": 0,
+    "_bmsDiscardedBytes": 0,
+    "_canSuccessCounter": 1230,          (cycles where every message was sent)
+    "_canFailureCounter": 0,             (cycles where at least one message failed)
+    "_canFramesFailedCounter": 0,
+    "_canSkippedStaleCounter": 0,
+    "_canReinitialisations": 0,
+    "_inverterHeartbeats": 1229,
+    "_uptimeSeconds": 1240
 }
 ```
-Where %d is the value from your AntBMS at the time it was read out and %c is the value from AntBmsToCan.
+The payload is sent as compact JSON on a single line.  The units in brackets above are for explanation only.
 
 ## Errors
-In addition, The MQTT topics to subscribe to are:
+In addition, the following topics are published when something goes wrong.  Only the most recent event of each kind is held, and they are sent in between the CAN work.
 ```
 AntBmsToCan/bms/notenoughdata
 AntBmsToCan/bms/failedchecksum
-AntBmsToCan/bms/failedheader
+AntBmsToCan/bms/badcellcount
 AntBmsToCan/can/failsend
 AntBmsToCan/can/txerrorcount
 ```
 ### bms/notenoughdata
-This is pushed out when the length of data received by the AntBMS wasn't correct.  The payload is a JSON name/value pair as follows:
+The BMS line went quiet part way through a frame.
 ```
-{
-    "bytesReceived": %d
-}
+{"bytesReceived": 70}
 ```
-Where %d is the number of bytes received.  We expect 140.
-
+We expect 140.
 
 ### bms/failedchecksum
-This is pushed out when the appropriate amount of data was received from the AntBMS, however the data did not pass a mathematical formula to ensure it is data fit for purpose.  You can consider this akin to data being corrupted by noise on the line.  The payload is an empty JSON:
+A whole frame arrived but its checksum was wrong, akin to data being corrupted by noise on the line.
 ```
-{
-}
-```
-
-
-### bms/failedheader
-This is pushed out when the appropriate amount of data was received from the AntBMS, and the data was verified as correct, but where the header to the message was incorrect.  This is likely to be an incompatible AntBMS device or firmware version.  The payload is an empty JSON:
-```
-{
-}
+{"frameChecksum": 7565, "calculatedChecksum": 7564}
 ```
 
+### bms/badcellcount
+A frame with a correct checksum reported a different number of cells to `CELL_COUNT`.  Check `CELL_COUNT` matches your battery.
+```
+{"cellsReported": 8, "cellsExpected": 22}
+```
 
-### bms/failsend
-This is sent when a CAN message fails to be sent to the inverter.  The payload is JSON of name value pairs as follows:
+### can/failsend
+A CAN message could not be sent after 3 attempts.  This usually means the inverter is off or the CAN H/L wiring is wrong.
 ```
-{
-    "id": %i
-    "canResult": %r
-}
+{"id": "0x351", "canResult": 2}
 ```
-Where %i is the id of the message being sent, in the format 0x00000000 and where %r is the error code from the MCP-CAN library and can be one of:
+Where canResult is the error code from the MCP_CAN library and can be one of:
 ```
 #define CAN_OK             (0)
 #define CAN_FAILINIT       (1)
@@ -178,15 +210,11 @@ Where %i is the id of the message being sent, in the format 0x00000000 and where
 #define CAN_FAIL           (0xff)
 ```
 
-
-### bms/txerrorcount
-This is a cumulative number of CAN transmit errors since the device was booted.  The payload is JSON name/value pair as follows:
+### can/txerrorcount
+This is the MCP2515's current transmit error counter, checked every 5 seconds and published when it's above zero.  It rises with bus errors and falls again with successful transmissions.
 ```
-{
-    "txErrorCount": %i
-}
+{"txErrorCount": 8}
 ```
-Where %i is the number of errors since the device was booted.
 
 
 # How To Build
@@ -297,6 +325,8 @@ The full schematic is below and you can click on it to open a larger copy.  This
 
 You can download a PDF of the schematic [here](Pics/Schematic.PDF).
 
+**Note:** the schematic shows the BMS connected to ESP32 pins 1 (TX) and 3 (RX).  Those pins are UART0, which is the USB serial port used for debugging.  The code (and the working build) uses UART2: **GPIO16 (RX2) receives from the BMS TX and GPIO17 (TX2) sends to the BMS RX**.  Follow the construction steps below rather than the schematic for these two wires.
+
 
 The ESP32 pinout is here for your reference and you can click on it to open a larger copy.  Credit to [uPesy](https://www.upesy.com/blogs/tutorials/esp32-pinout-reference-gpio-pins-ultimate-guide) for creating this image as part of their awesome guide.
 
@@ -323,8 +353,8 @@ The ESP32 pinout is here for your reference and you can click on it to open a la
 15. Use a M-F jumper wire to connect the 5V rail to VCC on the MCP2515
 16. Use a M-F jumper wire to connect the GND rail to GND on the MCP2515
 17. Use a M-M (one end cut off) jumper wire to connect the GND rail to one of the cores of the 3 (or 2) core cable
-18. Use a M-M (one end cut off) jumper wire to connect GPIO1 (TX0) to one of the cores of the 3 core cable (if not using a display)
-19. Use a M-M (one end cut off) jumper wire to connect GPIO3 (RX0) to one of the cores of the 3 (or 2) core cable
+18. Use a M-M (one end cut off) jumper wire to connect GPIO17 (TX2) to one of the cores of the 3 core cable (if not using a display)
+19. Use a M-M (one end cut off) jumper wire to connect GPIO16 (RX2) to one of the cores of the 3 (or 2) core cable
 20. Use a F-F jumper wire to bridge the terminating resistor port on the MCP2515
 
 And here is the finished design on a breadboard ready for the GND/TX/RX comm wires to the BMS and CAN H and CAN L to the inverter:
@@ -341,43 +371,47 @@ And here is the finished design on a breadboard ready for the GND/TX/RX comm wir
 
 # Programming
 ## Configuration
-Download the AntBmsToCan.ino file into a folder called AntBmsToCan.
-
-Configure your AntBmsToCan by opening up AntBmsToCan.ino and verifying/customising the following definitions for your need:
+All settings are at the top of [src/main.cpp](src/main.cpp), down to `END OF BASIC SETTINGS`.  Verify/customise the following for your needs:
 ```
-- If you want to use WiFi temporarily to test the device, ensure '#define USE_WIFI_AND_MQTT' is NOT commented out with //
-- If using WiFi:
+- CELL_COUNT to the number of cells in series in your battery (frames from the BMS reporting a different number are rejected)
+- CHARGE_VOLTAGE_LIMIT_CVL_IN_MILLIVOLTS to the millivolts max charge per cell (See comments about how this works in the file)
+- CHARGE_CURRENT_LIMIT_IN_TENTHS_OF_AN_AMP to the tenths of an amp max charge current
+- DISCHARGE_CURRENT_LIMIT_IN_TENTHS_OF_AN_AMP to the tenths of an amp max discharge current
+- DISCHARGE_VOLTAGE_LIMIT_DVL_IN_MILLIVOLTS to the millivolts min discharge per cell
+- CAN_PROFILE, leave as CAN_PROFILE_LEGACY unless you want to try the spec-correct messages (see CAN Messages above)
+- ANT_CURRENT_POSITIVE_IS_CHARGE (see Current sign above)
+- If you want to use WiFi and MQTT, ensure '#define USE_WIFI_AND_MQTT' is NOT commented out with //, then:
 -   Set WIFI_SSID to your WiFi Access Point name
 -   Set WIFI_PASSWORD to your WiFi password
 -   Set MQTT_SERVER to your MQTT broker IP
 -   Set MQTT_PORT to your MQTT broker port (Default is 1883)
--   Set MQTT_USERNAME to a username configured in your MQTT broker
+-   Set MQTT_USERNAME to a username configured in your MQTT broker (empty string for none)
 -   Set MQTT_PASSWORD to a password configured in your MQTT broker
--   Set DEVICE_NAME to a different name if you wish.  NB: The device name is used as the MQTT base topic and presence on the network.  This is useful if you have more than two AntBmsToCan 
-- When you want to disable WiFi because all your testing is done, ensure '#define USE_WIFI_AND_MQTT' is commented out with //
-- Set CHARGE_VOLTAGE_LIMIT_CVL_IN_MILLIVOLTS to the millivolts max charge per cell (See comments about how this works in the file)
-- Set CHARGE_CURRENT_LIMIT_IN_TENTHS_OF_AN_AMP to the tenths of an amp max charge current (See comments about how this works in the file)
-- Set DISCHARGE_CURRENT_LIMIT_IN_TENTHS_OF_AN_AMP to the tenths of an amp max discharge current (See comments about how this works in the file)
-- Set DISCHARGE_VOLTAGE_LIMIT_DVL_IN_MILLIVOLTS to the millivolts max discharge per cell (See comments about how this works in the file)
+-   Set DEVICE_NAME to a different name if you wish.  NB: The device name is used as the MQTT base topic and presence on the network.  This is useful if you have more than one AntBmsToCan
 ```
 
-## Software Configuration
-### Drivers
-Download and install the [Wemos CH340 Driver](https://www.wemos.cc/en/latest/ch340_driver.html).
-### Arduino IDE
-Download and install the [Arduino IDE](https://www.arduino.cc/en/software).
-### ESP32 Libraries
-Once installed and set up, you'll need the libraries for the ESP32. Follow [this guide](https://randomnerdtutorials.com/installing-esp32-arduino-ide-2-0/) if you haven't completed that step before.
-### Other Libraries
-Add a few more libraries using the Tools / Manage Libraries menu:
+The advanced settings below that include `LOG_LEVEL` (how chatty the serial output is), the timings described in How It Works, and `USE_SHORTING_PIN`.  With `USE_SHORTING_PIN`, AntBmsToCan only talks to the BMS and inverter while GPIO13 is held at 3.3V; it is pulled down internally, so disconnected means off.
 
-1. PubSubClient by Nick O'Leary (V2.8 used at the time of development)
+## Software
+The project is built with [PlatformIO](https://platformio.org/).  The platform and library versions are pinned in [platformio.ini](platformio.ini), so PlatformIO downloads everything it needs on the first build.
 
-2. mcp_can by coryjfowler (V1.5.1 used at the time of development)
+1. Install [VS Code](https://code.visualstudio.com/) and the PlatformIO IDE extension (or the [PlatformIO Core CLI](https://docs.platformio.org/en/latest/core/installation/index.html)).
+2. If your ESP32 board uses a CH340 USB chip, install the [Wemos CH340 Driver](https://www.wemos.cc/en/latest/ch340_driver.html).
+3. Open the project folder, then Build and Upload from the PlatformIO toolbar.  From a terminal, use:
+```
+pio run                     # build
+pio run -t upload           # build and flash
+pio device monitor          # serial output at 115200
+```
 
-Choose NodeMCU-32S as your board, choose the COM port for your board ...and upload.
+Libraries used (installed automatically):
+1. mcp_can by coryjfowler (1.5.1)
+2. PubSubClient by Nick O'Leary (2.8)
+3. Adafruit SH110X (2.1.15), for display support planned in a future version
 
-After uploading, and if you have enabled WiFi and MQTT, ideally it will connect to WiFi (confirming those details are right) and connect to MQTT (confirming those details are right) and you may see some messages on your MQTT broker.  I suggest using [MQTT Explorer](https://mqtt-explorer.com/).  Congratulations.  You are ready to take out to the battery for final setup.
+After uploading, the serial monitor should show `MCP2515: initialised`.  With the 22S test frame enabled (`USE_FIXED_MESSAGE_FOR_DEBUGGING true`) you'll see a `CAN ... sent` line each second; without a BMS connected you'll see `waiting for the first valid BMS frame`.  If you have enabled WiFi and MQTT, it should connect to WiFi and MQTT (confirming those details are right) and you may see some messages on your MQTT broker.  I suggest using [MQTT Explorer](https://mqtt-explorer.com/).  Congratulations.  You are ready to take out to the battery for final setup.
+
+Remember to set `USE_FIXED_MESSAGE_FOR_DEBUGGING` back to `false` before installing it for real!
 
 
 # Final Setup
@@ -389,7 +423,7 @@ Cool, just like me.  You just need two core wire to hook up to the BMS and a sin
 - Cut back the sheath of GND from the AntBMS comms wire to the display and connect one of the cores to it
 - Cut back the sheath of TX out on the AntBMS comms wire to the display and connect the other core to it
 - Connect the 3.5k resistor to the other end of your TX core
-- Connect the other end of the 3.5k resistor to the M-M you butchered and plugged into GPIO3 (RX0) of the ESP32
+- Connect the other end of the 3.5k resistor to the M-M you butchered and plugged into GPIO16 (RX2) of the ESP32
 - Connect the GND from the AntBMS comms wire to the GND rail on your AntBmsToCan
 - Connect CAN H to CAN H of your inverter (You may need to fashion up or otherwise obtain a crimped cable to plug in to the socket)
 - Connect CAN L to CAN L of your inverter (You may need to fashion up or otherwise obtain a crimped cable to plug in to the socket)
@@ -405,8 +439,8 @@ A little bit more work as we need to pretend to be the display.  You need three 
 - Cut back the sheath of RX out on the AntBMS comms wire and connect the final core to it
 - Connect the 3.5k resistor to the other end of your TX core
 - Connect the 3.5k resistor to the other end of your RX core
-- Connect the other end of the TX core 3.5k resistor to the M-M you butchered and plugged into GPIO3 (RX0) of the ESP32
-- Connect the other end of the RX core 3.5k resistor to the M-M you butchered and plugged into GPIO1 (TX0) of the ESP32
+- Connect the other end of the TX core 3.5k resistor to the M-M you butchered and plugged into GPIO16 (RX2) of the ESP32
+- Connect the other end of the RX core 3.5k resistor to the M-M you butchered and plugged into GPIO17 (TX2) of the ESP32
 - Connect the GND from the AntBMS comms wire to the GND rail on your AntBmsToCan
 - Connect CAN H to CAN H of your inverter (You may need to fashion up or otherwise obtain a crimped cable to plug in to the socket)
 - Connect CAN L to CAN L of your inverter (You may need to fashion up or otherwise obtain a crimped cable to plug in to the socket)
@@ -425,14 +459,17 @@ Best of luck!
 
 
 
-# Future Development Potential
+# Future Development
 For reference, the Pylontech CAN protocol specification document is [here](Pics/pylon-bms-protocol-can-can-20161103.pdf).
 
-
-- Remove WiFi/MQTT blocking in favour of "If WiFi/MQTT available, send, otherwise skip" in order to relay data from AntBmsToCan continually, not just in testing
+- Move WiFi/MQTT onto its own FreeRTOS task, so it can never delay the CAN messages.  WiFi and MQTT can then be left on permanently
+- Settings secrets (WiFi/MQTT credentials) moved into a `secrets.h` kept out of source control
+- Automated tests of the BMS parsing and CAN encoding, run on a PC (`pio test`)
+- OTA (over the air) firmware updates
+- SH1106 128x64 I2C OLED display showing battery, cell and link status, woken by a button
+- Charge/discharge current limits that reduce as cells approach their limits or when the BMS opens a MOSFET
+- Send alarms and warnings to CAN message 0x359, derived from the BMS MOSFET status
 - Send force charge request to CAN message 0x35C when a discharge tolerance has been reached
-- Send alarms and warnings to CAN message 0x359
-- Send minimum and maximum cell temperature of the pack to CAN message 0x359
 
 # AntBmsToCan Around The World
 If you build your own AntBmsToCan, be sure to send me pictures of it in action so I can add it to this page!  I'd love to hear from you.
