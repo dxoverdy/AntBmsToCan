@@ -1476,7 +1476,9 @@ namespace ui
 			return;
 		}
 
-		if (top().kind == Kind::result && now - resultShownAt >= RESULT_SHOW_MS)
+		// millis() again, not now: a key handled above may have run the action and shown its result after
+		// now was taken, and "now - resultShownAt" would wrap and hide the result at once.
+		if (top().kind == Kind::result && millis() - resultShownAt >= RESULT_SHOW_MS)
 		{
 			pop();
 		}
