@@ -157,6 +157,40 @@ one with ESD protection, `Pics/61VDr9bVHWL._AC_SL1500_.jpg.avif`).  Wiring: [har
   be held dominant (jammed).  The firmware drives GPIO4 high first thing; the 10k covers the time before
   that.  It's a penny.  (The MCP2515 module never had this problem.)
 
+### A 3.3 V transceiver on a bus of 5 V ones: how that works
+
+There is no "5 V" on a CAN bus.  A transceiver's supply (5 V or 3.3 V) only sets the levels on its own
+logic side (TX / RX, towards the ESP32 or MCP2515).  The two bus wires are defined by ISO 11898-2, and
+every compliant transceiver meets the same rules there.
+
+The bus signals with the **difference** between CANH and CANL, not with 0 V and 5 V:
+
+| Bus state | Meaning | 5 V transceiver (SOFAR, SMILE5, MCP2515 boards) | SN65HVD230 at 3.3 V |
+|---|---|---|---|
+| Recessive (idle, a "1") | nobody driving: both wires float to the middle | H = L = about 2.5 V, difference about 0 V | H = L = about 2.3 V, difference about 0 V |
+| Dominant (a "0") | someone pulls H up and L down | H about 3.5 V, L about 1.5 V, difference about 2 V | H about 2.9 V, L about 0.8 V, difference about 2 V |
+
+Every receiver, whatever its supply, decides from the difference alone: more than about **0.9 V** is
+dominant, less than about **0.5 V** is recessive.  Both kinds drive at least **1.5 V** when dominant (the
+standard's minimum), so the inverter hears the SN65HVD230 exactly as it would a 5 V transceiver, and the
+other way round.
+
+The 5 V nodes' wires sitting a little higher (2.5 V, 3.5 V) doesn't hurt the 3.3 V chip: its bus pins
+aren't tied to its 3.3 V supply.  It reads the bus correctly with each wire anywhere from **-2 V to +7 V**
+(the common-mode range) and survives **-4 V to +16 V**.  The small difference at idle (2.3 V vs 2.5 V) just
+lets a tiny current flow through the termination; the standard expects it.  (TI SN65HVD230 data sheet,
+SLOS346, which also states it interoperates with 5 V CAN transceivers.)
+
+**Where 5 V does matter is the logic side**: an NXP TJA1050 / 1051 needs 5 V to run, and on a single-supply
+board its RX then puts 5 V into a 3.3 V ESP32 - hence the shifters described above.  The SN65HVD230 runs on
+3.3 V, so its TX and RX are 3.3 V and connect straight to the ESP32.
+
+**The one thing to keep in mind is ground.**  The SMILE5's BMS socket has no ground pin, so the two ends'
+grounds are only loosely related (usually through the battery and inverter).  The -2 V to +7 V window
+allows several volts of difference.  To check, with the inverter on and nothing of ours connected: CANH to
+CANL should read about **0 V** at idle, and, if you can reach the inverter's ground, CANH and CANL each
+about **2.5 V** to it.
+
 ### Your two boards
 
 **CJMCU-1051** (pins VCC, GND, CTX, CRX, CANH, CANL; chip NXP TJA1051):
